@@ -1,5 +1,5 @@
 # Check links on the 1st day of the month.
-# 1st as the first letter of this repo is the 1st letter in the alphabet.
+# 1st as the first letter of the game name (Amino Acid Fighter) is the 1st letter in the alphabet.
 on:
   push:
   pull_request:
