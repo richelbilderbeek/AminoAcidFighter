@@ -7,6 +7,7 @@ edit_uri = "blob/main/docs/"
 nav = [
   { "Start" = "README.md"},
   { "Screenshots" = "screenshots.md" },
+  { "History" = "history.md" },
 ]
 
 [project.theme]

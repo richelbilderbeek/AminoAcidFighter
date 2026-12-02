@@ -20,3 +20,5 @@ Valine
 Zensical
 codecov
 io
+QuickBasic
+VCL
