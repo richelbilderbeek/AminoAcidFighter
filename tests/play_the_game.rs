@@ -5,7 +5,7 @@ use amino_acid_fighter::amino_acid::AminoAcid;
 use amino_acid_fighter::app_state::{AppState, CanQuit};
 use amino_acid_fighter::battle::{Action, Battle, Outcome};
 use amino_acid_fighter::battle_screen::{BattleOutcome, BulletImage, CeaseFireText};
-use amino_acid_fighter::controls::{KEY_LABELS, get_key};
+use amino_acid_fighter::controls::{KEY_LABELS, KEYS, get_key};
 use amino_acid_fighter::dna::Nucleotide;
 use amino_acid_fighter::drawing::player_color;
 use amino_acid_fighter::menus::{Choosers, ChosenAminoAcids, Music};
@@ -355,7 +355,12 @@ fn a_battle_can_be_won_and_a_new_game_started() {
     app.update();
     assert!(has_text(&mut app, "Player 1 wins!"));
     assert_eq!(count::<BulletImage>(&mut app), 0);
-    press(&mut app, KeyCode::KeyN);
+    // The keys of the players do not skip the winner screen
+    for key in KEYS.into_iter().flatten() {
+        press(&mut app, key);
+    }
+    assert_eq!(state(&app), AppState::Winner);
+    press(&mut app, KeyCode::Space);
     assert_eq!(state(&app), AppState::ChooseNumberOfPlayers);
     assert_eq!(count::<Music>(&mut app), 1);
 }

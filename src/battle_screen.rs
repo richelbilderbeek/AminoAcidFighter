@@ -272,7 +272,7 @@ fn spawn_winner_screen(mut commands: Commands, outcome: Res<BattleOutcome>, font
     ));
     commands.spawn((
         DespawnOnExit(AppState::Winner),
-        create_text("N: new game", (240.0, 540.0), 20.0, Color::WHITE, &font),
+        create_text("Space: new game", (220.0, 540.0), 20.0, Color::WHITE, &font),
     ));
 }
 
@@ -280,7 +280,7 @@ fn leave_winner_screen(
     keyboard: Res<ButtonInput<KeyCode>>,
     mut next_state: ResMut<NextState<AppState>>,
 ) {
-    if keyboard.just_pressed(KeyCode::KeyN) {
+    if keyboard.just_pressed(KeyCode::Space) {
         next_state.set(AppState::ChooseNumberOfPlayers);
     }
 }

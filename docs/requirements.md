@@ -153,7 +153,7 @@ These requirements are not enforced yet, see R1.2.
 | ---- | ------------- | -------- | ------- |
 | R11.1 | It shows which player won, such as 'Player 1 wins!' | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/winner_screen_sfml.cpp#L50) |
 | R11.2 | It shows 'Everybody Lost!' when the last players died at the same time | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/winner_screen_sfml.cpp#L45), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/19) |
-| R11.3 | `N` starts a new game, at [the choose the number of players screen](#8-choose-the-number-of-players-screen), `Escape` quits | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/winner_screen_sfml.cpp#L84) |
+| R11.3 | The space bar starts a new game, at [the choose the number of players screen](#8-choose-the-number-of-players-screen), `Escape` quits | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/winner_screen_sfml.cpp#L84) |
 
 ## 12. Music
 

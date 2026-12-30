@@ -80,7 +80,7 @@ Player 3 and 4 can also use a gamepad:
 | Continue | Space |
 | Choose an amino acid | ↑ and ↓ of each player |
 | Select the name or a letter of the DNA triplet | ← and → of each player |
-| New game, after a battle | `N` |
+| New game, after a battle | Space |
 | Quit, or back to the first screen in a web browser | `Escape` |
 
 When a letter of the DNA triplet is selected,
