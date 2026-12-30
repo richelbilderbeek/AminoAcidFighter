@@ -151,17 +151,19 @@ These requirements are not enforced yet, see R1.2.
 | R13.4 | The game is written in Rust, using the Bevy game engine, instead of C++ and SFML | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/pull/32) |
 | R13.5 | The game can be played in a web browser | Done | [1](play.md) |
 | R13.6 | The game is free software, with the GPL 3.0 license | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/LICENSE) |
+| R13.7 | The game has 100% code coverage | To do | - |
 
 ## 14. Continuous integration
 
 | ID | Requirement | Status | Proof |
 | ---- | ------------- | -------- | ------- |
-| R14.1 | A CI script checks that the game builds and that its tests pass, and measures the code coverage | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/.github/workflows/check_build.yaml) |
+| R14.1 | A CI script checks that the game builds and that its tests pass | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/.github/workflows/check_build.yaml) |
 | R14.2 | A CI script checks that the browser version works, by playing it in a browser | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/.github/workflows/check_build.yaml) |
 | R14.3 | A CI script checks the style of the code | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/.github/workflows/check_build.yaml) |
 | R14.4 | A CI script checks the style of all Markdown files | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/.github/workflows/check_markdown.yaml) |
 | R14.5 | A CI script checks the spelling of all Markdown files | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/.github/workflows/check_spelling.yaml) |
 | R14.6 | A CI script checks for broken links | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/.github/workflows/check_links.yaml) |
+| R14.7 | A CI script checks the code coverage | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/.github/workflows/check_build.yaml) |
 
 ## 15. Website
 
