@@ -191,5 +191,7 @@ These requirements are not enforced yet, see R1.2.
 | R15.4 | The 'History' page has the history of the game | Done | [1](history.md) |
 | R15.5 | The visitors of each page are counted with GoatCounter | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/docs/javascripts/goatcounter.js) |
 | R15.6 | The website has a page called 'Amino Acids'. This page shows the sprites of all amino acids, as well as their powers | Done | [1](amino_acids.md) |
+| R15.7 | The website has a theme that matches the game and uses in-game sprites | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/docs/stylesheets/theme.css) |
+| R15.8 | The website has a 'Misc' section that contains the less important pages | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/zensical.toml) |
 
 <!-- markdownlint-enable MD013 -->

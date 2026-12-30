@@ -234,6 +234,14 @@ mod tests {
     }
 
     #[test]
+    fn the_theme_of_the_website_uses_the_bullet_of_the_game() {
+        assert_eq!(
+            std::fs::read("docs/sprites/bullet.png").unwrap(),
+            std::fs::read("assets/bullet.png").unwrap()
+        );
+    }
+
+    #[test]
     fn the_website_shows_each_amino_acid_with_the_image_of_the_game() {
         let page = std::fs::read_to_string("docs/amino_acids.md").unwrap();
         for amino_acid in AminoAcid::ALL {

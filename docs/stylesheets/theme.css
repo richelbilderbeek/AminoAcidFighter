@@ -1,0 +1,99 @@
+/* The theme of the website matches the game: a black background, the colors of the players
+   and the sprites of the game */
+
+[data-md-color-scheme="slate"][data-md-color-primary="black"] {
+  --md-primary-fg-color: #000000;
+  --md-default-bg-color: #000000;
+  --md-default-fg-color: #ffffff;
+  --md-default-fg-color--light: #d0d0d0;
+  --md-default-fg-color--lighter: #808080;
+  --md-default-fg-color--lightest: #404040;
+  --md-typeset-color: #ffffff;
+  --md-typeset-a-color: #ffff00;
+  --md-code-bg-color: #202020;
+  --md-footer-bg-color: #000000;
+  --md-footer-bg-color--dark: #000000;
+}
+
+/* A life bar below the header and above the footer, as at the edges of the battle */
+.md-header {
+  background-color: #000000;
+  border-bottom: 5px solid #ff0000;
+}
+
+.md-footer {
+  border-top: 5px solid #ff0000;
+}
+
+/* The logo is black, so show it in white */
+.md-logo img {
+  filter: invert(1);
+}
+
+/* The headings have the colors of player 1, 2 and 3 */
+.md-typeset h1 {
+  color: #ff00ff;
+}
+
+.md-typeset h2 {
+  color: #ffff00;
+}
+
+.md-typeset h3 {
+  color: #00ff00;
+}
+
+/* An amino acid before the title of each page */
+.md-typeset h1::before {
+  content: "";
+  display: inline-block;
+  width: 1.6em;
+  height: 1.3em;
+  margin-right: 0.3em;
+  vertical-align: middle;
+  background: url("../sprites/alanine.png") center / contain no-repeat;
+}
+
+/* The items of a list are bullets */
+.md-typeset ul:not([hidden]) > li::marker {
+  content: "";
+}
+
+.md-typeset article ul > li,
+article.md-typeset ul > li {
+  background: url("../sprites/bullet.png") 0 0.5em / 0.5em no-repeat;
+  list-style: none;
+  margin-left: 0;
+  padding-left: 1.1em;
+}
+
+/* The page that is open is indicated with a bullet */
+.md-nav__link--active {
+  background: url("../sprites/bullet.png") right center / 0.5em no-repeat;
+}
+
+/* As in a battle, there are players in the corners. These are behind the text */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 4rem 1rem 1rem;
+  z-index: -1;
+  opacity: 0.35;
+  pointer-events: none;
+  background:
+    url("../sprites/tryptophan.png") right top / 6rem no-repeat,
+    url("../sprites/arginine.png") left bottom / 5rem no-repeat,
+    url("../sprites/histidine.png") right bottom / 6rem no-repeat;
+}
+
+/* Without room beside the text, show only the text */
+@media screen and (max-width: 90em) {
+  body::before {
+    display: none;
+  }
+}
+
+/* The sprites have a similar size, so that the table remains readable */
+.md-typeset table img[src*="sprites/"] {
+  max-height: 7rem;
+}

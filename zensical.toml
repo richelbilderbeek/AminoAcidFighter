@@ -9,21 +9,30 @@ extra_javascript = [
   "javascripts/goatcounter.js",
 ]
 
+# The theme with the colors and sprites of the game
+extra_css = [
+  "stylesheets/theme.css",
+]
+
 nav = [
   { "Start" = "README.md"},
   { "Play" = "play.md" },
   { "Amino Acids" = "amino_acids.md" },
   { "Requirements" = "requirements.md" },
-  { "Screenshots" = "screenshots.md" },
-  { "History" = "history.md" },
+  { "Misc" = [
+    { "Screenshots" = "screenshots.md" },
+    { "History" = "history.md" },
+  ] },
 ]
 
 [project.theme]
 # https://zensical.org/docs/setup/basics/?h=theme#theme-variant
 variant = "classic"
-palette.primary = "orange"
+palette.scheme = "slate"
+palette.primary = "black"
+palette.accent = "yellow"
 
-favicon = "pics/r_written.svg"
+favicon = "sprites/alanine.png"
 logo = "pics/r_written.svg"
 
 # https://zensical.org/docs/setup/language/
