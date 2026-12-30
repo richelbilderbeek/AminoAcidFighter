@@ -1,0 +1,30 @@
+[package]
+name = "amino_acid_fighter"
+version = "1.0.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+description = "Game in which amino acids do battle"
+repository = "https://github.com/richelbilderbeek/AminoAcidFighter"
+
+[dependencies]
+bevy = { version = "0.20.1", default-features = false, features = ["2d", "ui", "audio"] }
+
+# A small download for the browser version
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 1
+strip = true
+
+# The code follows the style of Clippy, in the pedantic setting.
+# Bevy systems take their resources and queries by value, and have many of these,
+# of complex types: Clippy's own advice for Bevy is to allow these lints
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+needless_pass_by_value = "allow"
+too_many_arguments = "allow"
+type_complexity = "allow"
+# Positions, sizes and counts in the game are small numbers,
+# so converting between whole numbers and floating point numbers loses nothing
+cast_precision_loss = "allow"
+cast_possible_truncation = "allow"

@@ -1,0 +1,264 @@
+//! Play the game from screen to screen, without a window
+
+use amino_acid_fighter::GamePlugin;
+use amino_acid_fighter::amino_acid::AminoAcid;
+use amino_acid_fighter::app_state::AppState;
+use amino_acid_fighter::battle::{Battle, Outcome};
+use amino_acid_fighter::battle_screen::{BattleOutcome, BulletImage, CeaseFireText};
+use amino_acid_fighter::menus::{ChosenAminoAcids, Music};
+use bevy::input::gamepad::{
+    GamepadConnection, GamepadConnectionEvent, RawGamepadButtonChangedEvent, RawGamepadEvent,
+};
+use bevy::input::keyboard::{Key, KeyboardInput, NativeKey};
+use bevy::input::{ButtonState, InputPlugin};
+use bevy::prelude::*;
+use bevy::state::app::StatesPlugin;
+use bevy::time::TimeUpdateStrategy;
+use std::time::Duration;
+
+/// A game without a window, in which each update is one frame of the battle
+fn create_app() -> App {
+    let mut app = App::new();
+    app.add_plugins((
+        MinimalPlugins,
+        StatesPlugin,
+        InputPlugin,
+        AssetPlugin::default(),
+    ))
+    .init_asset::<Image>()
+    .init_asset::<Font>()
+    .init_asset::<AudioSource>()
+    .init_asset::<Mesh>()
+    .init_asset::<ColorMaterial>()
+    .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(
+        1.0 / 60.0,
+    )))
+    .add_plugins(GamePlugin);
+    // The first update starts the clock
+    app.update();
+    app.update();
+    app
+}
+
+fn state(app: &App) -> AppState {
+    *app.world().resource::<State<AppState>>().get()
+}
+
+/// Send a key to the game, as a keyboard does, then let one frame pass
+fn send_key(app: &mut App, key_code: KeyCode, state: ButtonState) {
+    app.world_mut().write_message(KeyboardInput {
+        key_code,
+        logical_key: Key::Unidentified(NativeKey::Unidentified),
+        state,
+        text: None,
+        repeat: false,
+        window: Entity::PLACEHOLDER,
+    });
+    app.update();
+}
+
+/// Press and release a key
+fn press(app: &mut App, key: KeyCode) {
+    send_key(app, key, ButtonState::Pressed);
+    send_key(app, key, ButtonState::Released);
+    app.update();
+}
+
+fn connect_gamepad(app: &mut App) -> Entity {
+    let gamepad = app.world_mut().spawn_empty().id();
+    app.world_mut().write_message(GamepadConnectionEvent::new(
+        gamepad,
+        GamepadConnection::Connected {
+            name: "Test gamepad".to_string(),
+            vendor_id: None,
+            product_id: None,
+        },
+    ));
+    app.update();
+    gamepad
+}
+
+/// Press and release a button of a gamepad
+fn press_button(app: &mut App, gamepad: Entity, button: GamepadButton) {
+    for value in [1.0, 0.0] {
+        app.world_mut()
+            .write_message(RawGamepadEvent::Button(RawGamepadButtonChangedEvent::new(
+                gamepad, button, value,
+            )));
+        app.update();
+    }
+    app.update();
+}
+
+fn count<T: Component>(app: &mut App) -> usize {
+    let mut query = app.world_mut().query_filtered::<(), With<T>>();
+    query.iter(app.world()).count()
+}
+
+fn chosen(app: &App) -> &[AminoAcid] {
+    &app.world().resource::<ChosenAminoAcids>().0
+}
+
+fn battle(app: &App) -> &Battle {
+    app.world().resource::<Battle>()
+}
+
+/// Is this text on the screen?
+fn has_text(app: &mut App, text: &str) -> bool {
+    let mut query = app.world_mut().query::<&Text2d>();
+    query.iter(app.world()).any(|t| t.0 == text)
+}
+
+fn start_battle(app: &mut App) {
+    press(app, KeyCode::Space);
+    press(app, KeyCode::Space);
+    assert_eq!(state(app), AppState::Battle);
+}
+
+#[test]
+fn the_number_of_players_goes_from_two_to_four() {
+    let mut app = create_app();
+    assert_eq!(state(&app), AppState::ChooseNumberOfPlayers);
+    assert!(has_text(&mut app, "Start Game With"));
+    assert!(has_text(&mut app, "2 Players"));
+    for expected in ["3 Players", "4 Players", "4 Players"] {
+        press(&mut app, KeyCode::ArrowUp);
+        assert!(has_text(&mut app, expected));
+    }
+    for expected in ["3 Players", "2 Players", "2 Players"] {
+        press(&mut app, KeyCode::ArrowDown);
+        assert!(has_text(&mut app, expected));
+    }
+}
+
+#[test]
+fn player_1_and_2_choose_their_amino_acid_with_the_keyboard() {
+    let mut app = create_app();
+    press(&mut app, KeyCode::Space);
+    assert_eq!(state(&app), AppState::ChooseAminoAcids);
+    press(&mut app, KeyCode::ArrowDown);
+    press(&mut app, KeyCode::ArrowDown);
+    press(&mut app, KeyCode::ArrowUp);
+    press(&mut app, KeyCode::KeyS);
+    press(&mut app, KeyCode::KeyS);
+    assert_eq!(chosen(&app), [AminoAcid::Arginine, AminoAcid::Asparagine]);
+    assert!(has_text(&mut app, "Asparagine"));
+    press(&mut app, KeyCode::KeyW);
+    assert_eq!(chosen(&app), [AminoAcid::Arginine, AminoAcid::Arginine]);
+}
+
+#[test]
+fn player_3_and_4_use_a_gamepad() {
+    let mut app = create_app();
+    let gamepad_3 = connect_gamepad(&mut app);
+    let gamepad_4 = connect_gamepad(&mut app);
+    press(&mut app, KeyCode::ArrowUp);
+    press(&mut app, KeyCode::ArrowUp);
+    press(&mut app, KeyCode::Space);
+    press_button(&mut app, gamepad_3, GamepadButton::South);
+    press_button(&mut app, gamepad_4, GamepadButton::South);
+    press_button(&mut app, gamepad_4, GamepadButton::South);
+    press_button(&mut app, gamepad_4, GamepadButton::South);
+    press_button(&mut app, gamepad_4, GamepadButton::North);
+    assert_eq!(
+        chosen(&app)[2..],
+        [AminoAcid::Arginine, AminoAcid::Asparagine]
+    );
+    press(&mut app, KeyCode::Space);
+    press_button(&mut app, gamepad_3, GamepadButton::North);
+    press_button(&mut app, gamepad_4, GamepadButton::LeftTrigger);
+    assert!(battle(&app).players()[2].speed_x > 0.0);
+    assert_eq!(battle(&app).bullets().len(), 1);
+}
+
+#[test]
+fn the_music_plays_until_the_battle() {
+    let mut app = create_app();
+    assert_eq!(count::<Music>(&mut app), 1);
+    press(&mut app, KeyCode::Space);
+    assert_eq!(count::<Music>(&mut app), 1);
+    press(&mut app, KeyCode::Space);
+    assert_eq!(count::<Music>(&mut app), 0);
+}
+
+#[test]
+fn the_space_bar_that_starts_the_battle_does_not_shoot() {
+    let mut app = create_app();
+    start_battle(&mut app);
+    assert_eq!(battle(&app).bullets().len(), 0);
+}
+
+#[test]
+fn both_players_can_shoot_at_the_same_time() {
+    let mut app = create_app();
+    start_battle(&mut app);
+    send_key(&mut app, KeyCode::Space, ButtonState::Pressed);
+    send_key(&mut app, KeyCode::KeyX, ButtonState::Pressed);
+    app.update();
+    assert_eq!(battle(&app).bullets().len(), 2);
+    assert_eq!(count::<BulletImage>(&mut app), 2);
+}
+
+#[test]
+fn a_cease_fire_is_shown() {
+    let mut app = create_app();
+    start_battle(&mut app);
+    let get_visibility = |app: &mut App| {
+        *app.world_mut()
+            .query_filtered::<&Visibility, With<CeaseFireText>>()
+            .single(app.world())
+            .unwrap()
+    };
+    assert_eq!(get_visibility(&mut app), Visibility::Hidden);
+    press(&mut app, KeyCode::ShiftRight);
+    assert_eq!(get_visibility(&mut app), Visibility::Inherited);
+    for _ in 0..300 {
+        app.update();
+    }
+    assert_eq!(get_visibility(&mut app), Visibility::Hidden);
+}
+
+#[test]
+fn a_battle_can_be_won_and_a_new_game_started() {
+    let mut app = create_app();
+    start_battle(&mut app);
+    // Player 1 turns towards player 2, then keeps shooting
+    for _ in 0..200_000 {
+        if state(&app) != AppState::Battle {
+            break;
+        }
+        let bullets = battle(&app).bullets().len();
+        if bullets == 0 {
+            send_key(&mut app, KeyCode::Space, ButtonState::Pressed);
+        }
+        if app
+            .world()
+            .resource::<ButtonInput<KeyCode>>()
+            .pressed(KeyCode::Space)
+            && bullets > 20
+        {
+            send_key(&mut app, KeyCode::Space, ButtonState::Released);
+            send_key(&mut app, KeyCode::ArrowRight, ButtonState::Pressed);
+            send_key(&mut app, KeyCode::ArrowRight, ButtonState::Released);
+        }
+        app.update();
+    }
+    assert_eq!(state(&app), AppState::Winner);
+    let text = match app.world().resource::<BattleOutcome>().0 {
+        Outcome::Winner(index) => format!("Player {} wins!", index + 1),
+        Outcome::EverybodyLost => "Everybody Lost!".to_string(),
+    };
+    app.update();
+    assert!(has_text(&mut app, &text));
+    assert_eq!(count::<BulletImage>(&mut app), 0);
+    press(&mut app, KeyCode::KeyN);
+    assert_eq!(state(&app), AppState::ChooseNumberOfPlayers);
+    assert_eq!(count::<Music>(&mut app), 1);
+}
+
+#[test]
+fn escape_quits() {
+    let mut app = create_app();
+    send_key(&mut app, KeyCode::Escape, ButtonState::Pressed);
+    assert_eq!(app.should_exit(), Some(AppExit::Success));
+}

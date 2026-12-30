@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Amino Acid Fighter</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: black; }
+    body { display: flex; align-items: center; justify-content: center; }
+    /* The world is a square */
+    #game { width: min(100vw, 100vh); height: min(100vw, 100vh); }
+    canvas { display: block; outline: none; }
+    /* A finger held on the game is for the game, not for the browser, such as Safari on an iPad */
+    body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    canvas { touch-action: none; }
+    #status { position: absolute; top: 8px; left: 8px; color: white; font-family: sans-serif; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <!-- The game, built to WebAssembly by scripts/build_web.sh -->
+  <div id="game"><canvas id="amino_acid_fighter" tabindex="0"></canvas></div>
+  <div id="status">Loading the game...</div>
+  <script>
+    // Show errors on the page, as the game cannot show them itself
+    const status = () => document.getElementById("status");
+    window.addEventListener("error", (event) => { status().textContent += "\nError: " + event.message; });
+    window.addEventListener("unhandledrejection", (event) => { status().textContent += "\nError: " + event.reason; });
+    const original_error = console.error;
+    console.error = (...parts) => { status().textContent += "\n" + parts.join(" "); original_error(...parts); };
+  </script>
+  <script>
+    // Web browsers only allow sound after the player has pressed a key, clicked or touched the page.
+    // The game starts its sound before that, which keeps its audio contexts suspended.
+    // Keep these audio contexts, and resume these at every key press, click or touch
+    const audio_contexts = [];
+    const KeptAudioContext = window.AudioContext || window.webkitAudioContext;
+    if (KeptAudioContext) {
+      window.AudioContext = class extends KeptAudioContext {
+        constructor(...options) {
+          super(...options);
+          audio_contexts.push(this);
+        }
+      };
+      window.webkitAudioContext = window.AudioContext;
+    }
+    const resume_sound = () => {
+      audio_contexts
+        .filter((context) => context.state !== "running")
+        .forEach((context) => context.resume());
+    };
+    for (const event of ["keydown", "pointerdown", "touchstart"]) {
+      window.addEventListener(event, resume_sound, { capture: true });
+    }
+  </script>
+  <script type="module">
+    import init from "./game/amino_acid_fighter.js";
+    document.getElementById("amino_acid_fighter").focus();
+    init().then(() => { status().textContent = ""; }).catch((error) => {
+      // Bevy uses an exception to start its main loop in a web browser
+      if (!error.message.startsWith("Using exceptions for control flow")) {
+        throw error;
+      }
+      status().textContent = "";
+    });
+  </script>
+</body>
+</html>
