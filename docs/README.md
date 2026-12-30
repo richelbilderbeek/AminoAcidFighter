@@ -2,8 +2,11 @@
 
 Amino Acid Fighter is one of [Richèl Bilderbeek's games](https://richelbilderbeek.github.io/games/).
 
-Amino Acid Fighter is a C++ game in which amino acids do battle.
+Amino Acid Fighter is a game in which amino acids do battle,
+for two to four players.
+
+[Play it in your browser](play.md).
 
 ## Screenshots
 
-![Amino Acid Fighter v0.9](pics/GameAminoAcidFighter_0_9.png)
+![A battle with a cease fire](screenshots/cease_fire_1_0.png)

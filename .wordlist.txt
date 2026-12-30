@@ -37,3 +37,4 @@ richelbilderbeek
 threonine
 tyrosine
 valine
+SIL

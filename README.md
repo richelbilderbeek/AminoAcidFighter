@@ -11,43 +11,51 @@
 
 <!-- markdownlint-enable MD013 -->
 
-C++ game in which amino acids do battle
+Game in which amino acids do battle, for two to four players at the same computer.
+Written in [Rust](https://www.rust-lang.org/), using the [Bevy](https://bevy.org/) game engine.
 
-## Powers
+![A battle with a cease fire](docs/screenshots/cease_fire_1_0.png)
 
-Amino acid|Power
-Alanine|Cease fire (no player can shoot)
-Arginine|?
-Asparagine|?
-Aspartic_acid|?
-Cysteine|?;
-Glutamic_acid|?
-Glutamine|?
-Glycine|Stop all bullets
-Histidine|?
-Isoleucine|?
-Leucine|?
-Lysine|?
-Methionine|?
-Phenylalanine|?
-Proline|?
-Serine|Mix speeds
-Threonine|?
-Tryptophan|?
-Tyrosine|?
-Valine|?
+- [Play it in your browser](https://richelbilderbeek.github.io/AminoAcidFighter/)
+- [The controls and powers](docs/play.md)
+- [The requirements](docs/requirements.md)
 
-## Screenshots
+## Run the desktop version
 
-## 2017
+On Linux, first install the libraries that Bevy needs:
+
+```bash
+sudo apt install libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev
+```
+
+Then, from the root of this repository:
+
+```bash
+cargo run --release
+```
+
+To run without music, do `cargo run --release -- --no_music`.
+
+## Files
+
+- `src`: the code
+- `tests`: tests that play the game from screen to screen
+- `assets`: the images, font and music
+- `docs`: the website
+- `scripts/build_web.sh`: builds the browser version
+- `scripts/play_in_browser.py`: checks the browser version, by playing it
+- `Pictures/AminoAcids/AminoAcidFiles`: the original drawings of the amino acids
+
+## The older C++ version
+
+This game was written in C++ and SFML until December 2026.
+That code is still
+[in the history of this repository](https://github.com/richelbilderbeek/AminoAcidFighter/tree/9cfa9920b6934541f095b96333e21a7bc2c30810).
 
 ![Amino Acid Fighter v0.5](Pictures/AminoAcidFighter_0_5.png)
 
-![Amino Acid Fighter](Pictures/AminoAcidFighterMenu.png)
-![Amino Acid Fighter](Pictures/AminoAcidFighterMenu2.png)
-![Amino Acid Fighter](Pictures/AminoAcidFighterGame.png)
+## License
 
-## 2014
-
-![Amino Acid Fighter](Pictures/AminoAcidFighter_0_0_9.png)
-![Amino Acid Fighter Menu](Pictures/AminoAcidFighterMenu_0_0_9.png)
+The game has the [GPL 3.0](LICENSE) license.
+The font [Liberation Sans](https://github.com/liberationfonts/liberation-fonts)
+has the [SIL Open Font License](assets/fonts/LICENSE).

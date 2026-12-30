@@ -15,14 +15,14 @@ These requirements are not enforced yet, see R1.2.
 | ---- | ------------- | -------- | ------- |
 | R1.1 | All requirements are kept in `docs/requirements.md`, in a table for each section | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/docs/requirements.md) |
 | R1.2 | These requirements are not enforced yet: there is no test nor CI script that checks that the requirements are true, nor that each requirement has a test | Done | - |
-| R1.3 | The requirements are extracted from the website and the code of [the last C++ version](https://github.com/richelbilderbeek/AminoAcidFighter/tree/9cfa9920b6934541f095b96333e21a7bc2c30810) | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/tree/9cfa9920b6934541f095b96333e21a7bc2c30810) |
+| R1.3 | The requirements are extracted from the website and the code of [the last C++ version](https://github.com/richelbilderbeek/AminoAcidFighter/tree/9cfa9920b6934541f095b96333e21a7bc2c30810). The proof of most requirements is still the C++ code | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/tree/9cfa9920b6934541f095b96333e21a7bc2c30810) |
 | R1.4 | Each requirement has a number, `Ra.b`, where `a` is its section and `b` its place in the section | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/docs/requirements.md) |
 
 ## 2. Game
 
 | ID | Requirement | Status | Proof |
 | ---- | ------------- | -------- | ------- |
-| R2.1 | Amino Acid Fighter is a game in which amino acids do battle | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/Pictures/AminoAcidFighter_0_5.png) |
+| R2.1 | Amino Acid Fighter is a game in which amino acids do battle | Done | [1](screenshots/cease_fire_1_0.png) |
 | R2.2 | The game is for two, three or four players at the same device | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/menu_test.cpp#L46), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/menu_test.cpp#L59) |
 | R2.3 | The goal of a player is to be the last one alive | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/game_sfml.cpp#L184) |
 | R2.4 | The game has four screens, in this order: [choose the number of players](#8-choose-the-number-of-players-screen), [choose the amino acids](#9-choose-the-amino-acids-screen), [battle](#10-battle-screen) and [winner](#11-winner-screen) | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/program_state.h#L6) |
@@ -76,19 +76,20 @@ These requirements are not enforced yet, see R1.2.
 | R7.1 | A player can use the power of its amino acid | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/game_test.cpp#L245) |
 | R7.2 | A power ends after a number of frames | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/game_test.cpp#L255), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/30) |
 | R7.3 | Alanine has the power 'cease fire': other players cannot shoot | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/power_type_test.cpp#L5) |
-| R7.4 | A cease fire ends after a number of frames | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/power_type_test.cpp#L24) |
-| R7.5 | A cease fire does not apply to the player that uses it | To do | [1](https://github.com/richelbilderbeek/AminoAcidFighter/issues/28) |
-| R7.6 | A cease fire can be seen on the screen | To do | [1](https://github.com/richelbilderbeek/AminoAcidFighter/issues/28) |
-| R7.7 | Glycine has the power 'stop bullets': all bullets stop moving | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/power_type_test.cpp#L62) |
-| R7.8 | Arginine and serine have the power 'mix speeds': the horizontal and vertical speed of each player are swapped | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/power_type_test.cpp#L44), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/31) |
-| R7.9 | Asparagine has the power 'reverse speed': all players move in the opposite direction | To do | - |
-| R7.10 | Aspartic acid has the power 'slowdown': all players stop moving | To do | - |
-| R7.11 | Cysteine has the power 'switch players': all players switch places | To do | - |
-| R7.12 | Glutamic acid has the power 'teleport': the player goes to the center of the world | To do | - |
-| R7.13 | Glutamine has the power 'kamikaze': all players lose hit points | To do | - |
-| R7.14 | Histidine has the power 'turbo boost': all players go faster | To do | - |
-| R7.15 | Isoleucine has the power 'health': the player gains hit points | To do | - |
-| R7.16 | Leucine, lysine, methionine, phenylalanine, proline, threonine, tryptophan, tyrosine and valine have the power 'shield': a temporary shield | To do | - |
+| R7.4 | A cease fire lasts 300 frames, which is 5 seconds | Done | [1](screenshots/cease_fire_1_0.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/power_type_test.cpp#L24) |
+| R7.5 | A cease fire does not apply to the player that uses it | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/issues/28) |
+| R7.6 | After a cease fire has ended, the player can use it again after 600 frames, which is 10 seconds. A player can use the other powers again when these have ended | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/pull/32) |
+| R7.7 | A cease fire can be seen on the screen: it shows the text 'Cease fire!', in the color of the player that uses it, and the players that cannot shoot have a red circle instead of a blue one | Done | [1](screenshots/cease_fire_1_0.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/28) |
+| R7.8 | Glycine has the power 'stop bullets': all bullets stop moving | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/power_type_test.cpp#L62) |
+| R7.9 | Arginine and serine have the power 'mix speeds': the horizontal and vertical speed of each player are swapped | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/power_type_test.cpp#L44), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/31) |
+| R7.10 | Asparagine has the power 'reverse speed': all players move in the opposite direction | To do | - |
+| R7.11 | Aspartic acid has the power 'slowdown': all players stop moving | To do | - |
+| R7.12 | Cysteine has the power 'switch players': all players switch places | To do | - |
+| R7.13 | Glutamic acid has the power 'teleport': the player goes to the center of the world | To do | - |
+| R7.14 | Glutamine has the power 'kamikaze': all players lose hit points | To do | - |
+| R7.15 | Histidine has the power 'turbo boost': all players go faster | To do | - |
+| R7.16 | Isoleucine has the power 'health': the player gains hit points | To do | - |
+| R7.17 | Leucine, lysine, methionine, phenylalanine, proline, threonine, tryptophan, tyrosine and valine have the power 'shield': a temporary shield | To do | - |
 
 ## 8. Choose the number of players screen
 
@@ -99,13 +100,13 @@ These requirements are not enforced yet, see R1.2.
 | R8.3 | The number of players starts at two | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/program.cpp#L11) |
 | R8.4 | The up and down arrow keys increase and decrease the number of players, from two to four | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/choose_n_players_menu.h#L12) |
 | R8.5 | The text has a different color for each number of players: magenta for two, yellow for three and green for four | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/choose_n_players_menu_sfml.cpp#L92) |
-| R8.6 | The space bar goes to [the choose the amino acids screen](#9-choose-the-amino-acids-screen), `Escape` quits | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/choose_n_players_menu_sfml.cpp#L127) |
+| R8.6 | The space bar goes to [the choose the amino acids screen](#9-choose-the-amino-acids-screen), `Escape` quits. In a web browser, `Escape` goes to the first screen, for all screens | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/choose_n_players_menu_sfml.cpp#L127) |
 
 ## 9. Choose the amino acids screen
 
 | ID | Requirement | Status | Proof |
 | ---- | ------------- | -------- | ------- |
-| R9.1 | It shows the text 'Choose Your Amino Acid' and, for each player, its number, amino acid and the name of that amino acid | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/Pictures/AminoAcidFighterMenu2.png) |
+| R9.1 | It shows the text 'Choose Your Amino Acid' and, for each player, its number, amino acid, the name of that amino acid and its keys | Done | [1](screenshots/choose_amino_acids_1_0.png) |
 | R9.2 | Each player has its own text color: magenta, yellow, green and red for player 1, 2, 3 and 4 | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/menu_sfml.cpp#L148) |
 | R9.3 | Each player can go to the previous and next amino acid, in alphabetical order. The first and last do not wrap around | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/menu_test.cpp#L18), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/menu_test.cpp#L32), [3](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/amino_acid_test.cpp#L9) |
 | R9.4 | Player 1 does so with the up and down arrow keys, player 2 with `W` and `S`, player 3 and 4 with the `Y` and `A` buttons of their gamepads | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/choose_amino_acids_menu_sfml.cpp#L147) |
@@ -115,14 +116,15 @@ These requirements are not enforced yet, see R1.2.
 
 | ID | Requirement | Status | Proof |
 | ---- | ------------- | -------- | ------- |
-| R10.1 | It shows the players and bullets, on a background | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/Pictures/AminoAcidFighter_0_5.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/20) |
-| R10.2 | Each player has a red life bar in its corner, of which the length shows its hit points | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/Pictures/AminoAcidFighter_0_5.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/4) |
-| R10.3 | Each player that is alive has a blue circle around it, in which it can be hit | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/Pictures/AminoAcidFighter_0_5.png) |
+| R10.1 | It shows the players and bullets, on a background | Done | [1](screenshots/cease_fire_1_0.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/20) |
+| R10.2 | Each player has a red life bar in its corner, of which the length shows its hit points | Done | [1](screenshots/cease_fire_1_0.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/4) |
+| R10.3 | Each player that is alive has a blue circle around it, in which it can be hit | Done | [1](screenshots/cease_fire_1_0.png) |
 | R10.4 | Player 1 uses the keyboard: the arrow keys to move, space to shoot and right shift to use its power | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/player_sfml.cpp#L385) |
 | R10.5 | Player 2 uses the keyboard: `W`, `A`, `S` and `D` to move, `X` to shoot and `Q` to use its power | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/player_sfml.cpp#L401) |
 | R10.6 | Player 3 and 4 use a gamepad: `Y` to accelerate, `A` to decelerate, `X` to turn left, `B` to turn right, the left shoulder button to shoot and the right shoulder button to use their power | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/player_sfml.cpp#L344), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/9) |
 | R10.7 | Multiple keys can be pressed at the same time | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/issues/7) |
-| R10.8 | The battle ends when at most one player is alive, after which [the winner screen](#11-winner-screen) is shown | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/game_sfml.cpp#L301) |
+| R10.8 | Holding a key repeats its action, except for using a power | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/pull/32) |
+| R10.9 | The battle ends when at most one player is alive, after which [the winner screen](#11-winner-screen) is shown | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/game_sfml.cpp#L301) |
 
 ## 11. Winner screen
 
@@ -137,7 +139,7 @@ These requirements are not enforced yet, see R1.2.
 | ID | Requirement | Status | Proof |
 | ---- | ------------- | -------- | ------- |
 | R12.1 | The two screens before the battle play the Amino Acid Fighter tune, repeatedly | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/menu_sfml.cpp#L170), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/8) |
-| R12.2 | The command-line argument `--no_music` turns the music off | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/program.cpp#L49) |
+| R12.2 | The command-line argument `--no_music` turns the music off, after which the sound card is not used | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/issues/22), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/program.cpp#L49) |
 
 ## 13. Technical
 
@@ -146,8 +148,8 @@ These requirements are not enforced yet, see R1.2.
 | R13.1 | The code is at <https://github.com/richelbilderbeek/AminoAcidFighter> | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter) |
 | R13.2 | The game logic is separate from the user interface | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/game.h#L5) |
 | R13.3 | The command-line argument `--help` shows how to use the game | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/program.cpp#L71) |
-| R13.4 | The game is written in Rust, using the Bevy game engine, instead of C++ and SFML | To do | - |
-| R13.5 | The game can be played in a web browser | To do | - |
+| R13.4 | The game is written in Rust, using the Bevy game engine, instead of C++ and SFML | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/pull/32) |
+| R13.5 | The game can be played in a web browser | Done | [1](play.md) |
 | R13.6 | The game is free software, with the GPL 3.0 license | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/LICENSE) |
 
 ## 14. Continuous integration
@@ -155,17 +157,20 @@ These requirements are not enforced yet, see R1.2.
 | ID | Requirement | Status | Proof |
 | ---- | ------------- | -------- | ------- |
 | R14.1 | A CI script checks that the game builds and that its tests pass, and measures the code coverage | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/.github/workflows/check_build.yaml) |
-| R14.2 | A CI script checks the style of all Markdown files | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/.github/workflows/check_markdown.yaml) |
-| R14.3 | A CI script checks the spelling of all Markdown files | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/.github/workflows/check_spelling.yaml) |
-| R14.4 | A CI script checks for broken links | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/.github/workflows/check_links.yaml) |
+| R14.2 | A CI script checks that the browser version works, by playing it in a browser | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/.github/workflows/check_build.yaml) |
+| R14.3 | A CI script checks the style of the code | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/.github/workflows/check_build.yaml) |
+| R14.4 | A CI script checks the style of all Markdown files | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/.github/workflows/check_markdown.yaml) |
+| R14.5 | A CI script checks the spelling of all Markdown files | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/.github/workflows/check_spelling.yaml) |
+| R14.6 | A CI script checks for broken links | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/.github/workflows/check_links.yaml) |
 
 ## 15. Website
 
 | ID | Requirement | Status | Proof |
 | ---- | ------------- | -------- | ------- |
 | R15.1 | There is a Zensical website about the game, that is updated by a CI script | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/.github/workflows/create_zensical_website.yaml) |
-| R15.2 | The 'Screenshots' page has screenshots of the game | Done | [1](screenshots.md) |
-| R15.3 | The 'History' page has the history of the game | Done | [1](history.md) |
-| R15.4 | The visitors of each page are counted with GoatCounter | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/docs/javascripts/goatcounter.js) |
+| R15.2 | The 'Play' page has the game, playable in the browser, and tells which keys to use | Done | [1](play.md) |
+| R15.3 | The 'Screenshots' page has screenshots of the game | Done | [1](screenshots.md) |
+| R15.4 | The 'History' page has the history of the game | Done | [1](history.md) |
+| R15.5 | The visitors of each page are counted with GoatCounter | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/docs/javascripts/goatcounter.js) |
 
 <!-- markdownlint-enable MD013 -->

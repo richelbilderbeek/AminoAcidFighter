@@ -1,65 +1,109 @@
-# Check that the program can be built,
-# that its tests pass and measure the code coverage
+# Check that the game builds, that its tests pass,
+# that the browser version works and measure the code coverage
 name: Check build
 
 on:
   push:
-    paths:
+    branches:
+      - main
+    paths: &paths
       - .github/workflows/check_build.yaml
-      - "**.cpp"
-      - "**.h"
-      - "**.pro"
-      - "**.pri"
-      - "**.qrc"
-      - "**.ui"
+      - "**.rs"
+      - Cargo.toml
+      - Cargo.lock
+      - "assets/**"
+      - "docs/web/**"
+      - scripts/build_web.sh
+      - scripts/play_in_browser.py
   pull_request:
-    paths:
-      - .github/workflows/check_build.yaml
-      - "**.cpp"
-      - "**.h"
-      - "**.pro"
-      - "**.pri"
-      - "**.qrc"
-      - "**.ui"
+    paths: *paths
   workflow_dispatch:
 
+# Faster builds: no incremental compilation and no debug information
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_PROFILE_DEV_DEBUG: 0
+  CARGO_PROFILE_TEST_DEBUG: 0
+
+# The least permissions needed: only reading the code
+permissions:
+  contents: read
+
 jobs:
-  check_build:
-    runs-on: ubuntu-24.04
+  check_desktop_version:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
 
-      - name: Install Qt and other dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y qtbase5-dev qtmultimedia5-dev libboost-all-dev libsfml-dev
+      - name: Install the libraries Bevy needs
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev
 
-      - name: Build the tests, with code coverage
-        run: |
-          qmake "CONFIG+=debug" "QMAKE_CXXFLAGS+=--coverage" "QMAKE_LFLAGS+=--coverage" AminoAcidFighterTest.pro
-          make --silent -j$(nproc)
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
 
-      - name: Run the tests
-        env:
-          QT_QPA_PLATFORM: offscreen
-        run: |
-          ./AminoAcidFighterTest
+      - uses: Swatinem/rust-cache@v2
 
-      - name: Measure code coverage
-        run: |
-          pip install gcovr
-          gcovr --root . --exclude-directories build --exclude '.*_test\.cpp' --exclude '.*moc_.*' --exclude '.*qrc_.*' --exclude '.*ui_.*' --print-summary --xml coverage.xml
+      - name: Check the layout of the code
+        run: cargo fmt --check
+
+      - name: Check the style of the code, fails on a warning
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Build the game
+        run: cargo build
+
+      - uses: taiki-e/install-action@cargo-tarpaulin
+
+      - name: Run the tests and measure the code coverage
+        run: cargo tarpaulin --engine llvm --exclude-files src/main.rs --timeout 600 --out Stdout --out Xml
 
       - name: Upload code coverage to Codecov
         uses: codecov/codecov-action@v5
         with:
-          files: coverage.xml
+          files: cobertura.xml
           disable_search: true
           fail_ci_if_error: false
           token: ${{ secrets.CODECOV_TOKEN }}
 
-      - name: Build the game
+  check_browser_version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Find the version of wasm-bindgen in Cargo.lock
         run: |
-          make distclean
-          qmake AminoAcidFighter.pro
-          make --silent -j$(nproc)
+          version=$(grep -A1 '^name = "wasm-bindgen"$' Cargo.lock | grep version | cut -d '"' -f 2)
+          echo "WASM_BINDGEN_VERSION=$version" >> "$GITHUB_ENV"
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@${{ env.WASM_BINDGEN_VERSION }}
+
+      - name: Build the browser version
+        run: ./scripts/build_web.sh
+
+      - name: Play the browser version in a browser
+        run: |
+          pip install pillow playwright
+          python3 scripts/play_in_browser.py
+
+      - name: Upload the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser_screenshots
+          path: browser_screenshots
+          if-no-files-found: ignore
+
+      - name: Upload the browser version
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser_version
+          path: docs/web
