@@ -34,8 +34,23 @@ pub struct ImageLayout {
     pub original_size: (f32, f32),
     /// The place in the original image around which the amino acid turns, in pixels
     pub center: (f32, f32),
+    /// The place of the alpha-hydrogen in the original image, in pixels.
+    /// Glycine has two of these, of which this is the left one
+    pub alpha_hydrogen: (f32, f32),
     /// The scale at which the original image is shown
     pub scale: f32,
+}
+
+impl ImageLayout {
+    /// The place of the alpha-hydrogen, from the center of the amino acid,
+    /// as shown on the screen when the image is upright, in pixels. Positive y is down
+    #[must_use]
+    pub fn alpha_hydrogen_from_center(&self) -> (f32, f32) {
+        (
+            (self.alpha_hydrogen.0 - self.center.0) * self.scale,
+            (self.alpha_hydrogen.1 - self.center.1) * self.scale,
+        )
+    }
 }
 
 impl AminoAcid {
@@ -139,31 +154,32 @@ impl AminoAcid {
     #[must_use]
     pub fn image_layout(self) -> ImageLayout {
         // The size of an atom in the original image determines the scale
-        let (width, height, center_x, center_y, atom_size) = match self {
-            Self::Alanine => (781.0, 640.0, 326.0, 362.0, 103.0),
-            Self::Arginine => (543.0, 921.0, 231.0, 730.0, 70.0),
-            Self::Asparagine => (675.0, 740.0, 286.0, 502.0, 88.0),
-            Self::AsparticAcid => (743.0, 673.0, 314.0, 411.0, 97.0),
-            Self::Cysteine => (743.0, 673.0, 315.0, 412.0, 97.0),
-            Self::GlutamicAcid => (674.0, 741.0, 285.0, 504.0, 88.0),
-            Self::Glutamine => (607.0, 805.0, 249.0, 586.0, 81.0),
-            Self::Glycine => (792.0, 451.0, 336.0, 172.0, 103.0),
-            Self::Histidine => (624.0, 801.0, 266.0, 580.0, 81.0),
-            Self::Isoleucine => (669.0, 746.0, 282.0, 512.0, 87.0),
-            Self::Leucine => (660.0, 741.0, 272.0, 504.0, 88.0),
-            Self::Lysine => (578.0, 865.0, 246.0, 663.0, 76.0),
-            Self::Methionine => (597.0, 838.0, 253.0, 628.0, 78.0),
-            Self::Phenylalanine => (587.0, 832.0, 243.0, 623.0, 78.0),
-            Self::Proline => (805.0, 621.0, 384.0, 364.0, 95.0),
-            Self::Serine => (742.0, 673.0, 315.0, 412.0, 97.0),
-            Self::Threonine => (745.0, 670.0, 315.0, 408.0, 97.0),
-            Self::Tryptophan => (673.0, 742.0, 377.0, 560.0, 67.0),
-            Self::Tyrosine => (568.0, 862.0, 235.0, 657.0, 76.0),
-            Self::Valine => (745.0, 670.0, 315.0, 409.0, 97.0),
+        let (width, height, center_x, center_y, atom_size, alpha_hydrogen) = match self {
+            Self::Alanine => (781.0, 640.0, 326.0, 362.0, 103.0, (325.0, 519.0)),
+            Self::Arginine => (543.0, 921.0, 231.0, 730.0, 70.0, (230.0, 837.0)),
+            Self::Asparagine => (675.0, 740.0, 286.0, 502.0, 88.0, (286.0, 636.0)),
+            Self::AsparticAcid => (743.0, 673.0, 314.0, 411.0, 97.0, (314.0, 559.0)),
+            Self::Cysteine => (743.0, 673.0, 315.0, 412.0, 97.0, (314.0, 559.0)),
+            Self::GlutamicAcid => (674.0, 741.0, 285.0, 504.0, 88.0, (285.0, 637.0)),
+            Self::Glutamine => (607.0, 805.0, 249.0, 586.0, 81.0, (249.0, 709.0)),
+            Self::Glycine => (792.0, 451.0, 336.0, 172.0, 103.0, (231.0, 51.0)),
+            Self::Histidine => (624.0, 801.0, 266.0, 580.0, 81.0, (264.0, 705.0)),
+            Self::Isoleucine => (669.0, 746.0, 282.0, 512.0, 87.0, (282.0, 644.0)),
+            Self::Leucine => (660.0, 741.0, 272.0, 504.0, 88.0, (271.0, 637.0)),
+            Self::Lysine => (578.0, 865.0, 246.0, 663.0, 76.0, (244.0, 776.0)),
+            Self::Methionine => (597.0, 838.0, 253.0, 628.0, 78.0, (252.0, 746.0)),
+            Self::Phenylalanine => (587.0, 832.0, 243.0, 623.0, 78.0, (242.0, 740.0)),
+            Self::Proline => (805.0, 621.0, 384.0, 364.0, 95.0, (383.0, 507.0)),
+            Self::Serine => (742.0, 673.0, 315.0, 412.0, 97.0, (314.0, 559.0)),
+            Self::Threonine => (745.0, 670.0, 315.0, 408.0, 97.0, (314.0, 556.0)),
+            Self::Tryptophan => (673.0, 742.0, 377.0, 560.0, 67.0, (377.0, 662.0)),
+            Self::Tyrosine => (568.0, 862.0, 235.0, 657.0, 76.0, (234.0, 772.0)),
+            Self::Valine => (745.0, 670.0, 315.0, 409.0, 97.0, (314.0, 556.0)),
         };
         ImageLayout {
             original_size: (width, height),
             center: (center_x, center_y),
+            alpha_hydrogen,
             scale: 0.12 * 70.0 / atom_size,
         }
     }
@@ -206,6 +222,14 @@ mod tests {
             assert!(layout.center.0 < layout.original_size.0);
             assert!(layout.center.1 < layout.original_size.1);
             assert!(layout.scale > 0.0);
+        }
+    }
+
+    #[test]
+    fn the_alpha_hydrogen_is_one_bond_away_from_the_center() {
+        for amino_acid in AminoAcid::ALL {
+            let (x, y) = amino_acid.image_layout().alpha_hydrogen_from_center();
+            assert!((x.hypot(y) - 12.8).abs() < 0.5, "{}", amino_acid.name());
         }
     }
 

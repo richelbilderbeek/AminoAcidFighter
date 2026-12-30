@@ -5,13 +5,13 @@ use crate::battle::{Battle, Outcome, WORLD_SIZE};
 use crate::drawing::{
     GameFont, create_amino_acid_image, create_text, player_color, to_image_rotation, to_translation,
 };
-use crate::player::HIT_RADIUS;
+use crate::player::WEAK_SPOT_RADIUS;
 use bevy::prelude::*;
 
 /// The width and height of a bullet on the screen, in pixels
 const BULLET_SIZE: f64 = 96.0 * 0.12 * 70.0 / 96.0;
 
-/// The thickness of the circle around a player, in pixels
+/// The thickness of the edge of a weak spot, in pixels
 const CIRCLE_THICKNESS: f32 = 2.0;
 
 /// The width of a life bar per hit point, in pixels
@@ -33,9 +33,9 @@ pub struct PlayerImage {
     is_copy_in_y: bool,
 }
 
-/// The circle around a player, in which it can be hit
+/// The circle that shows the weak spot of a player
 #[derive(Component)]
-struct PlayerCircle(usize);
+struct WeakSpotImage(usize);
 
 #[derive(Component)]
 struct LifeBar(usize);
@@ -47,9 +47,9 @@ pub struct BulletImage;
 #[derive(Component)]
 pub struct CeaseFireText;
 
-/// The colors of the circles
+/// The colors of the weak spots
 #[derive(Resource)]
-struct CircleMaterials {
+struct WeakSpotMaterials {
     can_shoot: Handle<ColorMaterial>,
     cannot_shoot: Handle<ColorMaterial>,
 }
@@ -68,14 +68,20 @@ fn spawn_battle_screen(
 ) {
     let on_exit = DespawnOnExit(AppState::Battle);
     let circle = meshes.add(Annulus::new(
-        HIT_RADIUS as f32,
-        HIT_RADIUS as f32 + CIRCLE_THICKNESS,
+        WEAK_SPOT_RADIUS as f32,
+        WEAK_SPOT_RADIUS as f32 + CIRCLE_THICKNESS,
     ));
-    let circle_materials = CircleMaterials {
+    let area = meshes.add(Circle::new(WEAK_SPOT_RADIUS as f32));
+    let area_material = materials.add(Color::srgba(1.0, 0.85, 0.0, 0.75));
+    let weak_spot_materials = WeakSpotMaterials {
         can_shoot: materials.add(Color::srgb(0.3, 0.6, 1.0)),
         cannot_shoot: materials.add(Color::srgb(1.0, 0.0, 0.0)),
     };
     for (player_index, player) in battle.players().iter().enumerate() {
+        let (x, y) = player
+            .amino_acid
+            .image_layout()
+            .alpha_hydrogen_from_center();
         for (is_copy_in_x, is_copy_in_y) in
             [(false, false), (true, false), (false, true), (true, true)]
         {
@@ -89,11 +95,17 @@ fn spawn_battle_screen(
                     },
                     create_amino_acid_image(player.amino_acid, &asset_server),
                 ))
+                // The weak spot is drawn behind the player, and turns with it
                 .with_child((
-                    PlayerCircle(player_index),
+                    WeakSpotImage(player_index),
                     Mesh2d(circle.clone()),
-                    MeshMaterial2d(circle_materials.can_shoot.clone()),
-                    Transform::from_xyz(0.0, 0.0, -0.5),
+                    MeshMaterial2d(weak_spot_materials.can_shoot.clone()),
+                    Transform::from_xyz(x, -y, -0.4),
+                ))
+                .with_child((
+                    Mesh2d(area.clone()),
+                    MeshMaterial2d(area_material.clone()),
+                    Transform::from_xyz(x, -y, -0.5),
                 ));
         }
         let (x, y) = LIFE_BAR_POSITIONS[player_index];
@@ -105,7 +117,7 @@ fn spawn_battle_screen(
             Transform::from_translation(to_translation(x, y, 1.0)),
         ));
     }
-    commands.insert_resource(circle_materials);
+    commands.insert_resource(weak_spot_materials);
     commands.spawn((
         on_exit,
         CeaseFireText,
@@ -164,13 +176,13 @@ fn draw_players(
     }
 }
 
-fn draw_circles(
+fn draw_weak_spots(
     battle: Res<Battle>,
-    materials: Res<CircleMaterials>,
-    mut circles: Query<(&PlayerCircle, &mut MeshMaterial2d<ColorMaterial>)>,
+    materials: Res<WeakSpotMaterials>,
+    mut weak_spots: Query<(&WeakSpotImage, &mut MeshMaterial2d<ColorMaterial>)>,
 ) {
-    for (circle, mut material) in &mut circles {
-        let new_material = if battle.can_shoot(circle.0) {
+    for (weak_spot, mut material) in &mut weak_spots {
+        let new_material = if battle.can_shoot(weak_spot.0) {
             &materials.can_shoot
         } else {
             &materials.cannot_shoot
@@ -293,7 +305,7 @@ impl Plugin for BattleScreenPlugin {
                 (
                     (
                         draw_players,
-                        draw_circles,
+                        draw_weak_spots,
                         draw_life_bars,
                         draw_bullets,
                         draw_cease_fire,

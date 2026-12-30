@@ -250,34 +250,26 @@ fn the_cease_fire_text_has_the_color_of_the_player_that_uses_it() {
 fn a_battle_can_be_won_and_a_new_game_started() {
     let mut app = create_app();
     start_battle(&mut app);
-    // Player 1 turns towards player 2, then keeps shooting
-    for _ in 0..200_000 {
-        if state(&app) != AppState::Battle {
-            break;
-        }
-        let bullets = battle(&app).bullets().len();
-        if bullets == 0 {
-            send_key(&mut app, KeyCode::Space, ButtonState::Pressed);
-        }
-        if app
-            .world()
-            .resource::<ButtonInput<KeyCode>>()
-            .pressed(KeyCode::Space)
-            && bullets > 20
-        {
-            send_key(&mut app, KeyCode::Space, ButtonState::Released);
-            send_key(&mut app, KeyCode::ArrowRight, ButtonState::Pressed);
-            send_key(&mut app, KeyCode::ArrowRight, ButtonState::Released);
-        }
+    // Player 1 shoots at the weak spot of player 2, that is almost dead
+    let mut players = battle(&app).players().to_vec();
+    let bullet = players[0].create_bullet();
+    let (weak_spot_x, weak_spot_y) = players[1].weak_spot();
+    players[1].x += bullet.x + 20.0 * bullet.speed_x - weak_spot_x;
+    players[1].y += bullet.y + 20.0 * bullet.speed_y - weak_spot_y;
+    players[1].hit_points = 0.01;
+    app.insert_resource(Battle::with_players(players));
+    press(&mut app, KeyCode::Space);
+    assert_eq!(state(&app), AppState::Battle);
+    for _ in 0..30 {
         app.update();
     }
     assert_eq!(state(&app), AppState::Winner);
-    let text = match app.world().resource::<BattleOutcome>().0 {
-        Outcome::Winner(index) => format!("Player {} wins!", index + 1),
-        Outcome::EverybodyLost => "Everybody Lost!".to_string(),
-    };
+    assert_eq!(
+        app.world().resource::<BattleOutcome>().0,
+        Outcome::Winner(0)
+    );
     app.update();
-    assert!(has_text(&mut app, &text));
+    assert!(has_text(&mut app, "Player 1 wins!"));
     assert_eq!(count::<BulletImage>(&mut app), 0);
     press(&mut app, KeyCode::KeyN);
     assert_eq!(state(&app), AppState::ChooseNumberOfPlayers);

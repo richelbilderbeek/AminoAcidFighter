@@ -3,11 +3,9 @@
 
 use crate::amino_acid::AminoAcid;
 use crate::battle::WORLD_SIZE;
+use crate::player::IMAGE_ROTATION;
 use bevy::prelude::*;
 use bevy::sprite::Anchor;
-
-/// The rotation of the image of an amino acid, for a player with a rotation of zero
-const IMAGE_ROTATION: f64 = 30.0;
 
 /// Text is drawn this much bigger, then scaled back, to be sharp in big windows
 const TEXT_DETAIL: f32 = 2.0;

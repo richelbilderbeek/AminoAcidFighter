@@ -37,6 +37,8 @@ Player 1 and 2 use the keyboard, player 3 and 4 each need a gamepad.
 | Use power | Right shift | `Q` | Right shoulder button |
 
 The last player alive wins.
+A bullet only does damage in the weak spot of a player:
+the yellow circle around one of its atoms, the alpha-hydrogen.
 Watch out: your own bullets hurt you too.
 
 ## Powers

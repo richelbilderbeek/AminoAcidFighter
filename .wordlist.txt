@@ -39,3 +39,4 @@ tyrosine
 valine
 SIL
 sulphur
+Ångström

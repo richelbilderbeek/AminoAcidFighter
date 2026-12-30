@@ -3,7 +3,7 @@
 
 use crate::amino_acid::AminoAcid;
 use crate::bullet::Bullet;
-use crate::player::{HIT_RADIUS, Player};
+use crate::player::Player;
 use crate::power::{ActivePower, PowerType};
 use bevy::prelude::Resource;
 
@@ -56,8 +56,14 @@ impl Battle {
             (MIN_NUMBER_OF_PLAYERS..=MAX_NUMBER_OF_PLAYERS).contains(&amino_acids.len()),
             "A battle is for {MIN_NUMBER_OF_PLAYERS} to {MAX_NUMBER_OF_PLAYERS} players"
         );
+        Self::with_players(create_players(amino_acids))
+    }
+
+    /// Start a battle with these players, which can be anywhere and in any condition
+    #[must_use]
+    pub fn with_players(players: Vec<Player>) -> Self {
         Self {
-            players: create_players(amino_acids),
+            players,
             bullets: Vec::new(),
             active_powers: Vec::new(),
         }
@@ -167,8 +173,7 @@ impl Battle {
     fn do_damage(&mut self) {
         for player in self.players.iter_mut().filter(|player| player.is_alive()) {
             for bullet in &mut self.bullets {
-                let distance = (bullet.x - player.x).hypot(bullet.y - player.y);
-                if distance <= HIT_RADIUS {
+                if player.is_hit_by(bullet, WORLD_SIZE) {
                     player.lose_hit_points();
                     bullet.slow_down();
                 }
@@ -299,8 +304,7 @@ mod tests {
     fn a_bullet_does_damage_and_slows_down() {
         let mut battle = create_test_battle();
         battle.do_action(0, Action::Shoot);
-        battle.bullets[0].x = battle.players[1].x;
-        battle.bullets[0].y = battle.players[1].y;
+        (battle.bullets[0].x, battle.bullets[0].y) = battle.players[1].weak_spot();
         battle.step();
         assert!((battle.players()[1].hit_points - 99.95).abs() < 1e-9);
         assert!((battle.players()[0].hit_points - 100.0).abs() < 1e-9);
