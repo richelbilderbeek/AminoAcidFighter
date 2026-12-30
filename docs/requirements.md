@@ -185,6 +185,7 @@ These requirements are not enforced yet, see R1.2.
 | R14.5 | A CI script checks the spelling of all Markdown files | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/.github/workflows/check_spelling.yaml) |
 | R14.6 | A CI script checks for broken links | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/.github/workflows/check_links.yaml) |
 | R14.7 | A CI script checks the code coverage. It fails when this is below 100% | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/.github/workflows/check_build.yaml) |
+| R14.8 | The game's code coverage is displayed as a badge in the root `README.md` file | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/README.md#L9) |
 
 ## 15. Website
 
