@@ -71,10 +71,8 @@ fn spawn_battle_screen(
         WEAK_SPOT_RADIUS as f32,
         WEAK_SPOT_RADIUS as f32 + CIRCLE_THICKNESS,
     ));
-    let area = meshes.add(Circle::new(WEAK_SPOT_RADIUS as f32));
-    let area_material = materials.add(Color::srgba(1.0, 0.85, 0.0, 0.75));
     let weak_spot_materials = WeakSpotMaterials {
-        can_shoot: materials.add(Color::srgb(0.3, 0.6, 1.0)),
+        can_shoot: materials.add(Color::srgb(1.0, 1.0, 0.0)),
         cannot_shoot: materials.add(Color::srgb(1.0, 0.0, 0.0)),
     };
     for (player_index, player) in battle.players().iter().enumerate() {
@@ -95,17 +93,12 @@ fn spawn_battle_screen(
                     },
                     create_amino_acid_image(player.amino_acid, &asset_server),
                 ))
-                // The weak spot is drawn behind the player, and turns with it
+                // The weak spot is drawn on top of the player, and turns with it
                 .with_child((
                     WeakSpotImage(player_index),
                     Mesh2d(circle.clone()),
                     MeshMaterial2d(weak_spot_materials.can_shoot.clone()),
-                    Transform::from_xyz(x, -y, -0.4),
-                ))
-                .with_child((
-                    Mesh2d(area.clone()),
-                    MeshMaterial2d(area_material.clone()),
-                    Transform::from_xyz(x, -y, -0.5),
+                    Transform::from_xyz(x, -y, 0.5),
                 ));
         }
         let (x, y) = LIFE_BAR_POSITIONS[player_index];
