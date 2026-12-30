@@ -22,7 +22,7 @@ These requirements are not enforced yet, see R1.2.
 
 | ID | Requirement | Status | Proof |
 | ---- | ------------- | -------- | ------- |
-| R2.1 | Amino Acid Fighter is a game in which amino acids do battle | Done | [1](pics/GameAminoAcidFighter_0_9.png) |
+| R2.1 | Amino Acid Fighter is a game in which amino acids do battle | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/Pictures/AminoAcidFighter_0_5.png) |
 | R2.2 | The game is for two, three or four players at the same device | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/menu_test.cpp#L46), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/menu_test.cpp#L59) |
 | R2.3 | The goal of a player is to be the last one alive | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/game_sfml.cpp#L184) |
 | R2.4 | The game has four screens, in this order: [choose the number of players](#8-choose-the-number-of-players-screen), [choose the amino acids](#9-choose-the-amino-acids-screen), [battle](#10-battle-screen) and [winner](#11-winner-screen) | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/program_state.h#L6) |
@@ -105,7 +105,7 @@ These requirements are not enforced yet, see R1.2.
 
 | ID | Requirement | Status | Proof |
 | ---- | ------------- | -------- | ------- |
-| R9.1 | It shows the text 'Choose Your Amino Acid' and, for each player, its number, amino acid and the name of that amino acid | Done | [1](screenshots/GameAminoAcidFighterMenu_0_9.png) |
+| R9.1 | It shows the text 'Choose Your Amino Acid' and, for each player, its number, amino acid and the name of that amino acid | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/Pictures/AminoAcidFighterMenu2.png) |
 | R9.2 | Each player has its own text color: magenta, yellow, green and red for player 1, 2, 3 and 4 | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/menu_sfml.cpp#L148) |
 | R9.3 | Each player can go to the previous and next amino acid, in alphabetical order. The first and last do not wrap around | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/menu_test.cpp#L18), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/menu_test.cpp#L32), [3](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/amino_acid_test.cpp#L9) |
 | R9.4 | Player 1 does so with the up and down arrow keys, player 2 with `W` and `S`, player 3 and 4 with the `Y` and `A` buttons of their gamepads | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/choose_amino_acids_menu_sfml.cpp#L147) |
@@ -115,9 +115,9 @@ These requirements are not enforced yet, see R1.2.
 
 | ID | Requirement | Status | Proof |
 | ---- | ------------- | -------- | ------- |
-| R10.1 | It shows the players and bullets, on a background | Done | [1](pics/GameAminoAcidFighter_0_9.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/20) |
-| R10.2 | Each player has a red life bar in its corner, of which the length shows its hit points | Done | [1](pics/GameAminoAcidFighter_0_9.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/4) |
-| R10.3 | Each player that is alive has a blue circle around it, in which it can be hit | Done | [1](pics/GameAminoAcidFighter_0_9.png) |
+| R10.1 | It shows the players and bullets, on a background | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/Pictures/AminoAcidFighter_0_5.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/20) |
+| R10.2 | Each player has a red life bar in its corner, of which the length shows its hit points | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/Pictures/AminoAcidFighter_0_5.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/4) |
+| R10.3 | Each player that is alive has a blue circle around it, in which it can be hit | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/Pictures/AminoAcidFighter_0_5.png) |
 | R10.4 | Player 1 uses the keyboard: the arrow keys to move, space to shoot and right shift to use its power | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/player_sfml.cpp#L385) |
 | R10.5 | Player 2 uses the keyboard: `W`, `A`, `S` and `D` to move, `X` to shoot and `Q` to use its power | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/player_sfml.cpp#L401) |
 | R10.6 | Player 3 and 4 use a gamepad: `Y` to accelerate, `A` to decelerate, `X` to turn left, `B` to turn right, the left shoulder button to shoot and the right shoulder button to use their power | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/player_sfml.cpp#L344), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/9) |
