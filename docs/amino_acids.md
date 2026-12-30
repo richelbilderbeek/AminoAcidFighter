@@ -5,6 +5,10 @@
 These are the 20 amino acids you can play with, and their powers.
 How to use a power is at [the 'Play' page](play.md#battle).
 
+The colors of the atoms are:
+blue for hydrogen, red for oxygen, black for carbon,
+magenta for nitrogen and yellow for sulphur.
+
 | Amino acid | Sprite | Power | What it does | Works already? |
 | ---------- | ------ | ----- | ------------ | -------------- |
 | Alanine | ![Alanine](sprites/alanine.png) | Cease fire | For 5 seconds, only this player can shoot | Yes |

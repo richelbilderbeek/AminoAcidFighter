@@ -29,7 +29,7 @@ These requirements are not enforced yet, see R1.2.
 | R2.4 | The game has four screens, in this order: [choose the number of players](#8-choose-the-number-of-players-screen), [choose the amino acids](#9-choose-the-amino-acids-screen), [battle](#10-battle-screen) and [winner](#11-winner-screen) | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/program_state.h#L6) |
 | R2.5 | The game goes at 60 frames per second | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/program_sfml.cpp#L31) |
 
-## 3. Amino acids
+## 3. Amino Acids
 
 | ID | Requirement | Status | Proof |
 | ---- | ------------- | -------- | ------- |
@@ -37,6 +37,8 @@ These requirements are not enforced yet, see R1.2.
 | R3.2 | Each amino acid has its own image, which is its structural formula | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/sprites_sfml_test.cpp#L5) |
 | R3.3 | Each amino acid has one power, see [the powers](#7-powers) | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/player.cpp#L54) |
 | R3.4 | Multiple players can be the same amino acid | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/program.cpp#L11) |
+| R3.5 | Amino acids are drawn as the 2D representation of the molecule | Done | [1](amino_acids.md), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/scripts/color_sprites.py) |
+| R3.6 | The atoms have the following colors: hydrogen is blue, oxygen is red, carbon is black, nitrogen is magenta and sulphur is yellow | Done | [1](amino_acids.md), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/scripts/color_sprites.py) |
 
 ## 4. World
 

@@ -44,6 +44,7 @@ To run without music, do `cargo run --release -- --no_music`.
 - `docs`: the website
 - `scripts/build_web.sh`: builds the browser version
 - `scripts/play_in_browser.py`: checks the browser version, by playing it
+- `scripts/color_sprites.py`: colors the atoms of the amino acids
 - `Pictures/AminoAcids/AminoAcidFiles`: the original drawings of the amino acids
 
 ## The older C++ version
