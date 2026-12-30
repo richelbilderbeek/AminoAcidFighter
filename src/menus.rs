@@ -2,8 +2,8 @@
 
 use crate::amino_acid::AminoAcid;
 use crate::app_state::{AppState, CanQuit, quit_with_escape};
-use crate::battle::{Battle, MAX_NUMBER_OF_PLAYERS, MIN_NUMBER_OF_PLAYERS, create_players};
-use crate::controls::{FIRST_GAMEPAD_PLAYER, sort_gamepads};
+use crate::battle::{Action, Battle, MAX_NUMBER_OF_PLAYERS, MIN_NUMBER_OF_PLAYERS, create_players};
+use crate::controls::{FIRST_GAMEPAD_PLAYER, KEY_ACTIONS, KEY_LABELS, get_key, sort_gamepads};
 use crate::dna::{Nucleotide, Triplet};
 use crate::drawing::{
     GameFont, create_amino_acid_image, create_text, player_color, to_image_rotation, to_translation,
@@ -27,6 +27,27 @@ const TRIPLET_POSITIONS: [(f64, f64); 4] = [
     (225.0, 430.0),
     (522.0, 430.0),
 ];
+
+/// The centers of the amino acids
+const IMAGE_POSITIONS: [(f64, f64); 4] =
+    [(88.0, 144.0), (428.0, 144.0), (88.0, 458.0), (428.0, 458.0)];
+
+/// The rotation of the amino acids in this screen, in degrees.
+/// This lays the long ones on their side, so that they fit
+const IMAGE_ROTATION_IN_MENU: f64 = 60.0;
+
+/// The top-left of the icons of the keys
+const KEY_ICON_POSITIONS: [(f64, f64); 4] =
+    [(10.0, 188.0), (350.0, 188.0), (10.0, 340.0), (350.0, 340.0)];
+
+/// The width and height of the icon of a key, in pixels
+const KEY_ICON_SIZE: (f64, f64) = (46.0, 23.0);
+
+/// The distance between the icons of the keys, in pixels
+const KEY_ICON_GAP: f64 = 2.0;
+
+/// The index of the player that uses the numpad
+const NUMPAD_PLAYER: usize = 3;
 
 /// The distance between the letters of a DNA triplet, in pixels
 const LETTER_DISTANCE: f64 = 25.0;
@@ -77,7 +98,7 @@ enum MenuAction {
     Right,
 }
 
-/// The menu actions, in the order of the keys and buttons
+/// The menu actions, in the order of the buttons
 const MENU_ACTIONS: [MenuAction; 4] = [
     MenuAction::Previous,
     MenuAction::Next,
@@ -85,15 +106,12 @@ const MENU_ACTIONS: [MenuAction; 4] = [
     MenuAction::Right,
 ];
 
-/// The keys of player 1 and 2 for the menu actions
-const MENU_KEYS: [[KeyCode; 4]; 2] = [
-    [
-        KeyCode::ArrowUp,
-        KeyCode::ArrowDown,
-        KeyCode::ArrowLeft,
-        KeyCode::ArrowRight,
-    ],
-    [KeyCode::KeyW, KeyCode::KeyS, KeyCode::KeyA, KeyCode::KeyD],
+/// The actions in the battle that have the same keys, in the same order
+const BATTLE_ACTIONS: [Action; 4] = [
+    Action::Accelerate,
+    Action::Decelerate,
+    Action::TurnLeft,
+    Action::TurnRight,
 ];
 
 /// The gamepad buttons of player 3 and 4 for the menu actions
@@ -201,17 +219,88 @@ fn choose_number_of_players(
     }
 }
 
-/// The keys of a player, to choose an amino acid and in the battle
-fn describe_controls(player_index: usize) -> &'static str {
-    match player_index {
-        0 => {
-            "Choose: up and down\nName or DNA: left and right\nMove: arrow keys\nShoot: space\nPower: right shift"
+/// The symbol of what a key does
+fn get_symbol(action: Action) -> &'static str {
+    match action {
+        Action::Accelerate => "\u{2191}",
+        Action::Decelerate => "\u{2193}",
+        Action::TurnLeft => "\u{2190}",
+        Action::TurnRight => "\u{2192}",
+        Action::Shoot => "\u{25cf}",
+        Action::UsePower => "\u{263c}",
+    }
+}
+
+/// Show the keys of a player as icons, in the way these are placed on the keyboard:
+/// each has what is printed on the key and a symbol of what it does
+fn spawn_key_icons(commands: &mut Commands, player_index: usize, font: &GameFont) {
+    let on_exit = DespawnOnExit(AppState::ChooseAminoAcids);
+    let (left, top) = KEY_ICON_POSITIONS[player_index];
+    let (width, height) = KEY_ICON_SIZE;
+    let keys = KEY_LABELS[player_index].into_iter().zip(KEY_ACTIONS);
+    for (index, (label, action)) in keys.enumerate() {
+        let x = left + (index % 3) as f64 * (width + KEY_ICON_GAP);
+        let y = top + (index / 3) as f64 * (height + KEY_ICON_GAP);
+        // The keys that do nothing yet are dark
+        let (edge, letter) = if action.is_some() {
+            (Color::srgb(0.8, 0.8, 0.8), Color::WHITE)
+        } else {
+            (Color::srgb(0.3, 0.3, 0.3), Color::srgb(0.45, 0.45, 0.45))
+        };
+        for (margin, color, z) in [(0.0, edge, 1.0), (1.5, Color::srgb(0.1, 0.1, 0.1), 2.0)] {
+            commands.spawn((
+                on_exit.clone(),
+                Sprite::from_color(
+                    color,
+                    Vec2::new(
+                        (width - 2.0 * margin) as f32,
+                        (height - 2.0 * margin) as f32,
+                    ),
+                ),
+                Anchor::TOP_LEFT,
+                Transform::from_translation(to_translation(x + margin, y + margin, z)),
+            ));
         }
-        1 => "Choose: W and S\nName or DNA: A and D\nMove: W, A, S and D\nShoot: X\nPower: Q",
-        _ => {
-            "Choose: Y and A on a gamepad\nName or DNA: X and B\nMove: Y, A, X and B\nShoot: left shoulder\nPower: right shoulder"
+        commands.spawn((
+            on_exit.clone(),
+            create_text(label, (x + 6.0, y + 3.0), 15.0, letter, font),
+        ));
+        if let Some(action) = action {
+            commands.spawn((
+                on_exit.clone(),
+                create_text(
+                    get_symbol(action),
+                    (x + 25.0, y + 3.0),
+                    15.0,
+                    player_color(player_index),
+                    font,
+                ),
+            ));
         }
     }
+    let legend = format!(
+        "{}{} Move\n{} Shoot\n{} Power",
+        get_symbol(Action::Accelerate),
+        get_symbol(Action::TurnRight),
+        get_symbol(Action::Shoot),
+        get_symbol(Action::UsePower)
+    );
+    // Without this, the keys of player 4 can be mistaken for those above the letters
+    let place = if player_index == NUMPAD_PLAYER {
+        "\n(numpad)"
+    } else {
+        ""
+    };
+    commands.spawn((
+        on_exit,
+        create_text(
+            legend + place,
+            (left + 3.0 * (width + KEY_ICON_GAP) + 8.0, top + 4.0),
+            14.0,
+            Color::WHITE,
+            font,
+        ),
+    ));
 }
 
 fn spawn_amino_acids_screen(
@@ -236,10 +325,15 @@ fn spawn_amino_acids_screen(
     ));
     commands.spawn((
         on_exit.clone(),
-        create_text("Space: fight!", (243.0, 307.0), 20.0, Color::WHITE, &font),
+        create_text(
+            "\u{2191}\u{2193}: choose, \u{2190}\u{2192}: name or DNA, space: fight!",
+            (115.0, 308.0),
+            18.0,
+            Color::WHITE,
+            &font,
+        ),
     ));
     let player_text_positions = [(10.0, 5.0), (350.0, 5.0), (10.0, 545.0), (350.0, 545.0)];
-    let controls_positions = [(10.0, 188.0), (350.0, 188.0), (10.0, 335.0), (350.0, 335.0)];
     for (index, player) in create_players(&chosen.0).iter().enumerate() {
         let color = player_color(index);
         commands.spawn((
@@ -263,16 +357,8 @@ fn spawn_amino_acids_screen(
                 &font,
             ),
         ));
-        commands.spawn((
-            on_exit.clone(),
-            create_text(
-                describe_controls(index),
-                controls_positions[index],
-                13.0,
-                Color::WHITE,
-                &font,
-            ),
-        ));
+        spawn_key_icons(&mut commands, index, &font);
+        let (image_x, image_y) = IMAGE_POSITIONS[index];
         let (x, y) = TRIPLET_POSITIONS[index];
         for (position, nucleotide) in get_first_triplet(player.amino_acid)
             .0
@@ -305,8 +391,8 @@ fn spawn_amino_acids_screen(
             on_exit.clone(),
             AminoAcidImage(index),
             create_amino_acid_image(player.amino_acid, &asset_server),
-            Transform::from_translation(to_translation(player.x, player.y, 5.0))
-                .with_rotation(to_image_rotation(player.rotation)),
+            Transform::from_translation(to_translation(image_x, image_y, 5.0))
+                .with_rotation(to_image_rotation(IMAGE_ROTATION_IN_MENU)),
         ));
     }
 }
@@ -317,12 +403,16 @@ fn read_menu_actions(
     keyboard: &ButtonInput<KeyCode>,
     gamepads: &[&Gamepad],
 ) -> Vec<MenuAction> {
-    let is_pressed: [bool; 4] = if let Some(keys) = MENU_KEYS.get(player_index) {
-        keys.map(|key| keyboard.just_pressed(key))
-    } else {
-        let gamepad = gamepads.get(player_index - FIRST_GAMEPAD_PLAYER);
-        MENU_BUTTONS.map(|button| gamepad.is_some_and(|gamepad| gamepad.just_pressed(button)))
-    };
+    let gamepad = player_index
+        .checked_sub(FIRST_GAMEPAD_PLAYER)
+        .and_then(|gamepad_index| gamepads.get(gamepad_index));
+    let is_pressed = BATTLE_ACTIONS
+        .into_iter()
+        .zip(MENU_BUTTONS)
+        .map(|(action, button)| {
+            keyboard.just_pressed(get_key(player_index, action))
+                || gamepad.is_some_and(|gamepad| gamepad.just_pressed(button))
+        });
     MENU_ACTIONS
         .into_iter()
         .zip(is_pressed)

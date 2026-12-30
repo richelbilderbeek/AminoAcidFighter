@@ -11,7 +11,66 @@ Click on the game first, so that it notices the keys you press.
 You can also [play it on the full page](web/index.html).
 
 Amino Acid Fighter is for two to four players at the same computer.
-Player 1 and 2 use the keyboard, player 3 and 4 each need a gamepad.
+They can all play on the same keyboard.
+
+## Controls
+
+Each player has 9 keys, that form a square on the keyboard.
+These have the same function for each player:
+
+| Left | Middle | Right |
+| ---- | ------ | ----- |
+| ☼ Use power | ↑ Accelerate | Action key, does nothing yet |
+| ← Turn left | ↓ Decelerate | → Turn right |
+| Action key, does nothing yet | ● Shoot | Action key, does nothing yet |
+
+The controls cannot be changed yet.
+
+### Player 1
+
+| Left | Middle | Right |
+| ---- | ------ | ----- |
+| `Q` | `W` | `E` |
+| `A` | `S` | `D` |
+| `Z` | `X` | `C` |
+
+### Player 2
+
+| Left | Middle | Right |
+| ---- | ------ | ----- |
+| `R` | `T` | `Y` |
+| `F` | `G` | `H` |
+| `V` | `B` | `N` |
+
+### Player 3
+
+| Left | Middle | Right |
+| ---- | ------ | ----- |
+| `U` | `I` | `O` |
+| `J` | `K` | `L` |
+| `M` | `,` | `.` |
+
+### Player 4, on the numpad
+
+| Left | Middle | Right |
+| ---- | ------ | ----- |
+| `7` | `8` | `9` |
+| `4` | `5` | `6` |
+| `1` | `2` | `3` |
+
+### Gamepad
+
+Does your keyboard have no numpad?
+Player 3 and 4 can also use a gamepad:
+
+| What | Button |
+| ---- | ------ |
+| Accelerate | `Y` |
+| Decelerate | `A` |
+| Turn left | `X` |
+| Turn right | `B` |
+| Shoot | Left shoulder button |
+| Use power | Right shoulder button |
 
 ## Menus
 
@@ -19,12 +78,8 @@ Player 1 and 2 use the keyboard, player 3 and 4 each need a gamepad.
 | ---- | --- |
 | Choose the number of players | Up and down arrow keys |
 | Continue | Space |
-| Choose an amino acid, player 1 | Up and down arrow keys |
-| Choose an amino acid, player 2 | `W` and `S` |
-| Choose an amino acid, player 3 and 4 | `Y` and `A` on the gamepad |
-| Select the name or a letter of the DNA triplet, player 1 | Left and right arrow keys |
-| Select the name or a letter of the DNA triplet, player 2 | `A` and `D` |
-| Select the name or a letter of the DNA triplet, player 3 and 4 | `X` and `B` on the gamepad |
+| Choose an amino acid | ↑ and ↓ of each player |
+| Select the name or a letter of the DNA triplet | ← and → of each player |
 | New game, after a battle | `N` |
 | Quit, or back to the first screen in a web browser | `Escape` |
 
@@ -33,15 +88,6 @@ the keys to choose an amino acid change that letter.
 [The 'Amino Acids' page](amino_acids.md) has the DNA triplets of each amino acid.
 
 ## Battle
-
-| What | Player 1 | Player 2 | Player 3 and 4 |
-| ---- | -------- | -------- | -------------- |
-| Accelerate | Up arrow | `W` | `Y` |
-| Decelerate | Down arrow | `S` | `A` |
-| Turn left | Left arrow | `A` | `X` |
-| Turn right | Right arrow | `D` | `B` |
-| Shoot | Space | `X` | Left shoulder button |
-| Use power | Right shift | `Q` | Right shoulder button |
 
 The last player alive wins.
 A bullet only does damage in the weak spot of a player:

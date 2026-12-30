@@ -1,8 +1,8 @@
 //! The keys and gamepad buttons for the battle.
-//! See the section 'Battle screen' of the requirements
+//! See the section 'Controls' of the requirements
 
 use crate::app_state::AppState;
-use crate::battle::{Action, Battle};
+use crate::battle::{Action, Battle, MAX_NUMBER_OF_PLAYERS};
 use bevy::prelude::*;
 
 /// The number of frames before an action is repeated, when its key is held
@@ -11,21 +11,92 @@ const FRAMES_BEFORE_REPEAT: u32 = 30;
 /// The number of frames between the repeats
 const FRAMES_BETWEEN_REPEATS: u32 = 2;
 
-/// The keys of player 1 and 2: the index of the player, the key and its action
-pub const KEYS: [(usize, KeyCode, Action); 12] = [
-    (0, KeyCode::ArrowUp, Action::Accelerate),
-    (0, KeyCode::ArrowDown, Action::Decelerate),
-    (0, KeyCode::ArrowLeft, Action::TurnLeft),
-    (0, KeyCode::ArrowRight, Action::TurnRight),
-    (0, KeyCode::Space, Action::Shoot),
-    (0, KeyCode::ShiftRight, Action::UsePower),
-    (1, KeyCode::KeyW, Action::Accelerate),
-    (1, KeyCode::KeyS, Action::Decelerate),
-    (1, KeyCode::KeyA, Action::TurnLeft),
-    (1, KeyCode::KeyD, Action::TurnRight),
-    (1, KeyCode::KeyX, Action::Shoot),
-    (1, KeyCode::KeyQ, Action::UsePower),
+/// The number of keys of a player, which form a square on the keyboard
+pub const NUMBER_OF_KEYS: usize = 9;
+
+/// The keys of the four players, per player from left to right, then from top to bottom
+pub const KEYS: [[KeyCode; NUMBER_OF_KEYS]; MAX_NUMBER_OF_PLAYERS] = [
+    [
+        KeyCode::KeyQ,
+        KeyCode::KeyW,
+        KeyCode::KeyE,
+        KeyCode::KeyA,
+        KeyCode::KeyS,
+        KeyCode::KeyD,
+        KeyCode::KeyZ,
+        KeyCode::KeyX,
+        KeyCode::KeyC,
+    ],
+    [
+        KeyCode::KeyR,
+        KeyCode::KeyT,
+        KeyCode::KeyY,
+        KeyCode::KeyF,
+        KeyCode::KeyG,
+        KeyCode::KeyH,
+        KeyCode::KeyV,
+        KeyCode::KeyB,
+        KeyCode::KeyN,
+    ],
+    [
+        KeyCode::KeyU,
+        KeyCode::KeyI,
+        KeyCode::KeyO,
+        KeyCode::KeyJ,
+        KeyCode::KeyK,
+        KeyCode::KeyL,
+        KeyCode::KeyM,
+        KeyCode::Comma,
+        KeyCode::Period,
+    ],
+    [
+        KeyCode::Numpad7,
+        KeyCode::Numpad8,
+        KeyCode::Numpad9,
+        KeyCode::Numpad4,
+        KeyCode::Numpad5,
+        KeyCode::Numpad6,
+        KeyCode::Numpad1,
+        KeyCode::Numpad2,
+        KeyCode::Numpad3,
+    ],
 ];
+
+/// What is printed on the keys of the four players. Those of player 4 are on the numpad
+pub const KEY_LABELS: [[&str; NUMBER_OF_KEYS]; MAX_NUMBER_OF_PLAYERS] = [
+    ["Q", "W", "E", "A", "S", "D", "Z", "X", "C"],
+    ["R", "T", "Y", "F", "G", "H", "V", "B", "N"],
+    ["U", "I", "O", "J", "K", "L", "M", ",", "."],
+    ["7", "8", "9", "4", "5", "6", "1", "2", "3"],
+];
+
+/// What the keys of a player do, in the same order.
+/// The keys in the corners are the action keys, of which only the first has an effect yet
+pub const KEY_ACTIONS: [Option<Action>; NUMBER_OF_KEYS] = [
+    Some(Action::UsePower),
+    Some(Action::Accelerate),
+    None,
+    Some(Action::TurnLeft),
+    Some(Action::Decelerate),
+    Some(Action::TurnRight),
+    None,
+    Some(Action::Shoot),
+    None,
+];
+
+/// The key of a player that does an action
+///
+/// # Panics
+///
+/// Panics if an action has no key, which a test checks
+#[must_use]
+pub fn get_key(player_index: usize, action: Action) -> KeyCode {
+    let position = KEY_ACTIONS
+        .iter()
+        .position(|key_action| *key_action == Some(action))
+        .expect("Each action has a key");
+    KEYS[player_index][position]
+}
 
 /// The buttons of the gamepads of player 3 and 4
 pub const BUTTONS: [(GamepadButton, Action); 6] = [
@@ -68,7 +139,7 @@ impl Hold {
 /// The keys and buttons that are held
 #[derive(Default, Resource)]
 pub struct Holds {
-    keys: [Hold; KEYS.len()],
+    keys: [[Hold; NUMBER_OF_KEYS]; MAX_NUMBER_OF_PLAYERS],
     buttons: [[Hold; BUTTONS.len()]; 2],
 }
 
@@ -87,7 +158,12 @@ fn read_controls(
     keyboard: Res<ButtonInput<KeyCode>>,
     gamepads: Query<(Entity, &Gamepad)>,
 ) {
-    for (hold, (_, key, _)) in holds.keys.iter_mut().zip(KEYS) {
+    for (hold, key) in holds
+        .keys
+        .iter_mut()
+        .flatten()
+        .zip(KEYS.into_iter().flatten())
+    {
         hold.is_new |= keyboard.just_pressed(key);
         hold.is_pressed = keyboard.pressed(key);
     }
@@ -103,9 +179,11 @@ fn read_controls(
 
 /// Let the players do the actions of the keys and buttons
 fn do_actions(mut holds: ResMut<Holds>, mut battle: ResMut<Battle>) {
-    for (hold, (player_index, _, action)) in holds.keys.iter_mut().zip(KEYS) {
-        if hold.step(action) {
-            battle.do_action(player_index, action);
+    for (player_index, key_holds) in holds.keys.iter_mut().enumerate() {
+        for (hold, action) in key_holds.iter_mut().zip(KEY_ACTIONS) {
+            if let Some(action) = action.filter(|action| hold.step(*action)) {
+                battle.do_action(player_index, action);
+            }
         }
     }
     for (gamepad_index, button_holds) in holds.buttons.iter_mut().enumerate() {
@@ -146,6 +224,34 @@ impl Plugin for ControlsPlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::collections::HashSet;
+
+    #[test]
+    fn no_key_is_used_by_two_players() {
+        let keys: HashSet<_> = KEYS.into_iter().flatten().collect();
+        assert_eq!(keys.len(), MAX_NUMBER_OF_PLAYERS * NUMBER_OF_KEYS);
+    }
+
+    #[test]
+    fn player_1_uses_the_keys_of_the_requirements() {
+        assert_eq!(get_key(0, Action::Accelerate), KeyCode::KeyW);
+        assert_eq!(get_key(0, Action::TurnLeft), KeyCode::KeyA);
+        assert_eq!(get_key(0, Action::Decelerate), KeyCode::KeyS);
+        assert_eq!(get_key(0, Action::TurnRight), KeyCode::KeyD);
+        assert_eq!(get_key(0, Action::Shoot), KeyCode::KeyX);
+        assert_eq!(get_key(0, Action::UsePower), KeyCode::KeyQ);
+    }
+
+    #[test]
+    fn the_website_shows_the_keys_of_each_player() {
+        let page = std::fs::read_to_string("docs/play.md").unwrap();
+        for labels in KEY_LABELS {
+            for row in labels.chunks(3) {
+                let row = format!("| `{}` | `{}` | `{}` |", row[0], row[1], row[2]);
+                assert!(page.contains(&row), "{row} is absent");
+            }
+        }
+    }
 
     #[test]
     fn a_short_press_does_the_action_once() {

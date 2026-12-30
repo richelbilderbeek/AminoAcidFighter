@@ -3,7 +3,7 @@
 # Amino Acids
 
 These are the 20 amino acids you can play with, and their powers.
-How to use a power is at [the 'Play' page](play.md#battle).
+How to use a power is at [the 'Play' page](play.md#controls).
 
 The colors of the atoms are:
 blue for hydrogen, red for oxygen, black for carbon,

@@ -3,8 +3,9 @@
 use amino_acid_fighter::GamePlugin;
 use amino_acid_fighter::amino_acid::AminoAcid;
 use amino_acid_fighter::app_state::{AppState, CanQuit};
-use amino_acid_fighter::battle::{Battle, Outcome};
+use amino_acid_fighter::battle::{Action, Battle, Outcome};
 use amino_acid_fighter::battle_screen::{BattleOutcome, BulletImage, CeaseFireText};
+use amino_acid_fighter::controls::{KEY_LABELS, get_key};
 use amino_acid_fighter::dna::Nucleotide;
 use amino_acid_fighter::drawing::player_color;
 use amino_acid_fighter::menus::{Choosers, ChosenAminoAcids, Music};
@@ -138,14 +139,14 @@ fn player_1_and_2_choose_their_amino_acid_with_the_keyboard() {
     let mut app = create_app();
     press(&mut app, KeyCode::Space);
     assert_eq!(state(&app), AppState::ChooseAminoAcids);
-    press(&mut app, KeyCode::ArrowDown);
-    press(&mut app, KeyCode::ArrowDown);
-    press(&mut app, KeyCode::ArrowUp);
     press(&mut app, KeyCode::KeyS);
     press(&mut app, KeyCode::KeyS);
+    press(&mut app, KeyCode::KeyW);
+    press(&mut app, KeyCode::KeyG);
+    press(&mut app, KeyCode::KeyG);
     assert_eq!(chosen(&app), [AminoAcid::Arginine, AminoAcid::Asparagine]);
     assert!(has_text(&mut app, "Asparagine"));
-    press(&mut app, KeyCode::KeyW);
+    press(&mut app, KeyCode::KeyT);
     assert_eq!(chosen(&app), [AminoAcid::Arginine, AminoAcid::Arginine]);
 }
 
@@ -169,23 +170,23 @@ fn players_choose_their_amino_acid_by_dna_triplet() {
     press(&mut app, KeyCode::Space);
     assert_eq!(triplet(&app, 0), "GCA");
     // Player 1 changes the second letter to G, then the third to T
-    press(&mut app, KeyCode::ArrowRight);
-    press(&mut app, KeyCode::ArrowRight);
-    press(&mut app, KeyCode::ArrowDown);
+    press(&mut app, KeyCode::KeyD);
+    press(&mut app, KeyCode::KeyD);
+    press(&mut app, KeyCode::KeyS);
     assert_eq!(triplet(&app, 0), "GGA");
     assert_eq!(chosen(&app)[0], AminoAcid::Glycine);
     assert!(has_text(&mut app, "Glycine"));
-    press(&mut app, KeyCode::ArrowRight);
-    press(&mut app, KeyCode::ArrowUp);
+    press(&mut app, KeyCode::KeyD);
+    press(&mut app, KeyCode::KeyW);
     assert_eq!(triplet(&app, 0), "GGT");
     assert!(has_text(&mut app, "T"));
     // Player 2 changes the first letter to T, then goes back to choosing by name
-    press(&mut app, KeyCode::KeyD);
-    press(&mut app, KeyCode::KeyS);
+    press(&mut app, KeyCode::KeyH);
+    press(&mut app, KeyCode::KeyG);
     assert_eq!(triplet(&app, 1), "TCA");
     assert_eq!(chosen(&app)[1], AminoAcid::Serine);
-    press(&mut app, KeyCode::KeyA);
-    press(&mut app, KeyCode::KeyS);
+    press(&mut app, KeyCode::KeyF);
+    press(&mut app, KeyCode::KeyG);
     assert_eq!(chosen(&app)[1], AminoAcid::Threonine);
     assert_eq!(triplet(&app, 1), "ACA");
     press(&mut app, KeyCode::Space);
@@ -236,28 +237,52 @@ fn the_battle_has_a_black_background() {
 }
 
 #[test]
-fn the_space_bar_that_starts_the_battle_does_not_shoot() {
+fn four_players_can_play_on_the_same_keyboard() {
     let mut app = create_app();
-    start_battle(&mut app);
-    assert_eq!(battle(&app).bullets().len(), 0);
+    press(&mut app, KeyCode::ArrowUp);
+    press(&mut app, KeyCode::ArrowUp);
+    press(&mut app, KeyCode::Space);
+    // Player 3 and 4 go to the second and third amino acid
+    press(&mut app, KeyCode::KeyK);
+    press(&mut app, KeyCode::Numpad5);
+    press(&mut app, KeyCode::Numpad5);
+    assert_eq!(
+        chosen(&app)[2..],
+        [AminoAcid::Arginine, AminoAcid::Asparagine]
+    );
+    press(&mut app, KeyCode::Space);
+    // All players shoot and accelerate at the same time
+    for player_index in 0..4 {
+        for action in [Action::Shoot, Action::Accelerate] {
+            send_key(
+                &mut app,
+                get_key(player_index, action),
+                ButtonState::Pressed,
+            );
+        }
+    }
+    app.update();
+    assert_eq!(battle(&app).bullets().len(), 4);
+    assert_eq!(count::<BulletImage>(&mut app), 4);
+    assert!(battle(&app).players().iter().all(|p| p.speed_x > 0.0));
 }
 
 #[test]
-fn both_players_can_shoot_at_the_same_time() {
+fn the_keys_are_shown_when_choosing_the_amino_acids() {
     let mut app = create_app();
-    start_battle(&mut app);
-    send_key(&mut app, KeyCode::Space, ButtonState::Pressed);
-    send_key(&mut app, KeyCode::KeyX, ButtonState::Pressed);
-    app.update();
-    assert_eq!(battle(&app).bullets().len(), 2);
-    assert_eq!(count::<BulletImage>(&mut app), 2);
+    press(&mut app, KeyCode::ArrowUp);
+    press(&mut app, KeyCode::ArrowUp);
+    press(&mut app, KeyCode::Space);
+    for label in KEY_LABELS.into_iter().flatten() {
+        assert!(has_text(&mut app, label), "{label} is not shown");
+    }
 }
 
 #[test]
 fn a_bullet_disappears_from_the_screen_after_10_seconds() {
     let mut app = create_app();
     start_battle(&mut app);
-    press(&mut app, KeyCode::Space);
+    press(&mut app, KeyCode::KeyX);
     assert_eq!(count::<BulletImage>(&mut app), 1);
     for _ in 0..600 {
         app.update();
@@ -277,7 +302,7 @@ fn a_cease_fire_is_shown() {
             .unwrap()
     };
     assert_eq!(get_visibility(&mut app), Visibility::Hidden);
-    press(&mut app, KeyCode::ShiftRight);
+    press(&mut app, KeyCode::KeyQ);
     assert_eq!(get_visibility(&mut app), Visibility::Inherited);
     for _ in 0..300 {
         app.update();
@@ -298,10 +323,10 @@ fn the_cease_fire_text_has_the_color_of_the_player_that_uses_it() {
             .unwrap()
             .0
     };
-    press(&mut app, KeyCode::KeyQ);
+    press(&mut app, KeyCode::KeyR);
     assert_eq!(get_color(&mut app), player_color(1));
     // When both players use a cease fire, the text belongs to neither
-    press(&mut app, KeyCode::ShiftRight);
+    press(&mut app, KeyCode::KeyQ);
     assert_eq!(get_color(&mut app), Color::WHITE);
 }
 
@@ -317,7 +342,7 @@ fn a_battle_can_be_won_and_a_new_game_started() {
     players[1].y += bullet.y + 20.0 * bullet.speed_y - weak_spot_y;
     players[1].hit_points = 0.01;
     app.insert_resource(Battle::with_players(players));
-    press(&mut app, KeyCode::Space);
+    press(&mut app, KeyCode::KeyX);
     assert_eq!(state(&app), AppState::Battle);
     for _ in 0..30 {
         app.update();

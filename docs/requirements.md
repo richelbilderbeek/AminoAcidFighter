@@ -120,12 +120,13 @@ These requirements are not enforced yet, see R1.2.
 | R9.1 | It shows the text 'Choose Your Amino Acid' and, for each player, its number, amino acid, the name of that amino acid, a DNA triplet of that amino acid and its keys | Done | [1](screenshots/choose_amino_acids_1_0.png) |
 | R9.2 | Each player has its own text color: magenta, yellow, green and red for player 1, 2, 3 and 4 | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/menu_sfml.cpp#L148) |
 | R9.3 | Each player can go to the previous and next amino acid, in alphabetical order. The first and last do not wrap around | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/menu_test.cpp#L18), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/menu_test.cpp#L32), [3](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/amino_acid_test.cpp#L9) |
-| R9.4 | Player 1 does so with the up and down arrow keys, player 2 with `W` and `S`, player 3 and 4 with the `Y` and `A` buttons of their gamepads | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/choose_amino_acids_menu_sfml.cpp#L147) |
+| R9.4 | Each player does so with its up and down keys, see [the controls](#16-controls) | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/menus.rs) |
 | R9.5 | The space bar goes to [the battle screen](#10-battle-screen), `Escape` quits | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/choose_amino_acids_menu_sfml.cpp#L125) |
 | R9.6 | The 'Choose your player' screen has a black background | Done | [1](screenshots/choose_amino_acids_1_0.png) |
 | R9.7 | The 'Choose your player' screen allows a player to select an amino acid by the DNA triplet that corresponds to the amino acid | Done | [1](screenshots/choose_amino_acids_1_0.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/dna.rs) |
-| R9.8 | Each player can select the name or one of the three letters of the DNA triplet, after which it can be changed. Player 1 does so with the left and right arrow keys, player 2 with `A` and `D`, player 3 and 4 with the `X` and `B` buttons of their gamepads | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/menus.rs) |
+| R9.8 | Each player can select the name or one of the three letters of the DNA triplet, after which it can be changed. Each player does so with its left and right keys, see [the controls](#16-controls) | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/menus.rs) |
 | R9.9 | The three stop codons, `TAA`, `TAG` and `TGA`, are skipped, as these have no amino acid | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/dna.rs) |
+| R9.10 | The controls of the players are shown using symbols/icons of the keys | Done | [1](screenshots/choose_amino_acids_1_0.png) |
 
 ## 10. Battle screen
 
@@ -136,9 +137,9 @@ These requirements are not enforced yet, see R1.2.
 | R10.1 | It shows the players and bullets | Done | [1](screenshots/cease_fire_1_0.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/20) |
 | R10.2 | Each player has a red life bar in its corner, of which the length shows its hit points | Done | [1](screenshots/cease_fire_1_0.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/4) |
 | R10.3 | The weak spot of each player that is alive is shown as a yellow circle | Done | [1](screenshots/cease_fire_1_0.png) |
-| R10.4 | Player 1 uses the keyboard: the arrow keys to move, space to shoot and right shift to use its power | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/player_sfml.cpp#L385) |
-| R10.5 | Player 2 uses the keyboard: `W`, `A`, `S` and `D` to move, `X` to shoot and `Q` to use its power | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/player_sfml.cpp#L401) |
-| R10.6 | Player 3 and 4 use a gamepad: `Y` to accelerate, `A` to decelerate, `X` to turn left, `B` to turn right, the left shoulder button to shoot and the right shoulder button to use their power | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/player_sfml.cpp#L344), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/9) |
+| R10.4 | Each player can accelerate, decelerate, turn left and turn right with its directional keys, see [the controls](#16-controls) | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/controls.rs) |
+| R10.5 | Each player can shoot with its key to shoot and use its power with its first action key, see [the controls](#16-controls) | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/controls.rs) |
+| R10.6 | Player 3 and 4 can also use a gamepad: `Y` to accelerate, `A` to decelerate, `X` to turn left, `B` to turn right, the left shoulder button to shoot and the right shoulder button to use their power | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/controls.rs) |
 | R10.7 | Multiple keys can be pressed at the same time | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/issues/7) |
 | R10.8 | Holding a key repeats its action, except for using a power | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/pull/32) |
 | R10.9 | The battle ends when at most one player is alive, after which [the winner screen](#11-winner-screen) is shown | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/game_sfml.cpp#L301) |
@@ -197,5 +198,16 @@ These requirements are not enforced yet, see R1.2.
 | R15.6 | The website has a page called 'Amino Acids'. This page shows the sprites of all amino acids, as well as their powers | Done | [1](amino_acids.md) |
 | R15.7 | The website has a theme that matches the game and uses in-game sprites | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/docs/stylesheets/theme.css) |
 | R15.8 | The website has a 'Misc' section that contains the less important pages | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/zensical.toml) |
+
+## 16. Controls
+
+| ID | Requirement | Status | Proof |
+| ---- | ------------- | -------- | ------- |
+| R16.1 | The controls allow to have 4 players play the game on the same keyboard | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/tests/play_the_game.rs) |
+| R16.2 | Each player has 9 keys, of which 4 directional keys (e.g. ASDW), 4 action keys (e.g. QEZC) and 1 key to shoot (e.g. X). These keys are arranged in a 3x3 grid on a keyboard | Done | [1](play.md#controls), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/controls.rs) |
+| R16.3 | The controls cannot yet be changed | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/controls.rs) |
+| R16.4 | The controls are documented on the website | Done | [1](play.md#controls) |
+| R16.5 | Player 1 uses the keys QWEASDZXC, player 2 uses RTYFGHVBN, player 3 uses UIOJKLM, comma and dot, and player 4 uses 1 to 9 on the numpad | Done | [1](play.md#controls), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/controls.rs) |
+| R16.6 | The first action key, at the top-left, uses the power of the player. The other three action keys do nothing yet | Done | [1](play.md#controls), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/controls.rs) |
 
 <!-- markdownlint-enable MD013 -->
