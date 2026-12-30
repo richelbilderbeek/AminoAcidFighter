@@ -91,7 +91,7 @@ jobs:
 
       - name: Play the browser version in a browser
         run: |
-          pip install playwright
+          pip install pillow playwright
           python3 scripts/play_in_browser.py
 
       - name: Upload the screenshots
