@@ -5,8 +5,9 @@ use amino_acid_fighter::amino_acid::AminoAcid;
 use amino_acid_fighter::app_state::{AppState, CanQuit};
 use amino_acid_fighter::battle::{Battle, Outcome};
 use amino_acid_fighter::battle_screen::{BattleOutcome, BulletImage, CeaseFireText};
+use amino_acid_fighter::dna::Nucleotide;
 use amino_acid_fighter::drawing::player_color;
-use amino_acid_fighter::menus::{ChosenAminoAcids, Music};
+use amino_acid_fighter::menus::{Choosers, ChosenAminoAcids, Music};
 use bevy::input::gamepad::{
     GamepadConnection, GamepadConnectionEvent, RawGamepadButtonChangedEvent, RawGamepadEvent,
 };
@@ -146,6 +147,51 @@ fn player_1_and_2_choose_their_amino_acid_with_the_keyboard() {
     assert!(has_text(&mut app, "Asparagine"));
     press(&mut app, KeyCode::KeyW);
     assert_eq!(chosen(&app), [AminoAcid::Arginine, AminoAcid::Arginine]);
+}
+
+#[test]
+fn the_screen_to_choose_the_amino_acids_has_a_black_background() {
+    let mut app = create_app();
+    press(&mut app, KeyCode::Space);
+    assert_eq!(state(&app), AppState::ChooseAminoAcids);
+    assert_eq!(app.world().resource::<ClearColor>().0, Color::BLACK);
+}
+
+/// The DNA triplet of a player, as letters
+fn triplet(app: &App, player_index: usize) -> String {
+    let triplet = app.world().resource::<Choosers>().0[player_index].triplet;
+    triplet.0.map(Nucleotide::letter).concat()
+}
+
+#[test]
+fn players_choose_their_amino_acid_by_dna_triplet() {
+    let mut app = create_app();
+    press(&mut app, KeyCode::Space);
+    assert_eq!(triplet(&app, 0), "GCA");
+    // Player 1 changes the second letter to G, then the third to T
+    press(&mut app, KeyCode::ArrowRight);
+    press(&mut app, KeyCode::ArrowRight);
+    press(&mut app, KeyCode::ArrowDown);
+    assert_eq!(triplet(&app, 0), "GGA");
+    assert_eq!(chosen(&app)[0], AminoAcid::Glycine);
+    assert!(has_text(&mut app, "Glycine"));
+    press(&mut app, KeyCode::ArrowRight);
+    press(&mut app, KeyCode::ArrowUp);
+    assert_eq!(triplet(&app, 0), "GGT");
+    assert!(has_text(&mut app, "T"));
+    // Player 2 changes the first letter to T, then goes back to choosing by name
+    press(&mut app, KeyCode::KeyD);
+    press(&mut app, KeyCode::KeyS);
+    assert_eq!(triplet(&app, 1), "TCA");
+    assert_eq!(chosen(&app)[1], AminoAcid::Serine);
+    press(&mut app, KeyCode::KeyA);
+    press(&mut app, KeyCode::KeyS);
+    assert_eq!(chosen(&app)[1], AminoAcid::Threonine);
+    assert_eq!(triplet(&app, 1), "ACA");
+    press(&mut app, KeyCode::Space);
+    let players = battle(&app).players();
+    assert_eq!(players[0].amino_acid, AminoAcid::Glycine);
+    assert_eq!(players[1].amino_acid, AminoAcid::Threonine);
 }
 
 #[test]

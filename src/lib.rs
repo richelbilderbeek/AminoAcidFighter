@@ -9,6 +9,7 @@ pub mod battle;
 pub mod battle_screen;
 pub mod bullet;
 pub mod controls;
+pub mod dna;
 pub mod drawing;
 pub mod menus;
 pub mod player;

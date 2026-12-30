@@ -9,27 +9,30 @@ The colors of the atoms are:
 blue for hydrogen, red for oxygen, black for carbon,
 magenta for nitrogen and yellow for sulphur.
 
-| Amino acid | Sprite | Power | What it does | Works already? |
-| ---------- | ------ | ----- | ------------ | -------------- |
-| Alanine | ![Alanine](sprites/alanine.png) | Cease fire | For 5 seconds, only this player can shoot | Yes |
-| Arginine | ![Arginine](sprites/arginine.png) | Mix speeds | The horizontal and vertical speed of each player are swapped | Yes |
-| Asparagine | ![Asparagine](sprites/asparagine.png) | Reverse speed | All players move in the opposite direction | Not yet |
-| Aspartic acid | ![Aspartic acid](sprites/aspartic_acid.png) | Slowdown | All players stop moving | Not yet |
-| Cysteine | ![Cysteine](sprites/cysteine.png) | Switch players | All players switch places | Not yet |
-| Glutamic acid | ![Glutamic acid](sprites/glutamic_acid.png) | Teleport | The player goes to the center of the world | Not yet |
-| Glutamine | ![Glutamine](sprites/glutamine.png) | Kamikaze | All players lose hit points | Not yet |
-| Glycine | ![Glycine](sprites/glycine.png) | Stop bullets | All bullets stop moving | Yes |
-| Histidine | ![Histidine](sprites/histidine.png) | Turbo boost | All players go faster | Not yet |
-| Isoleucine | ![Isoleucine](sprites/isoleucine.png) | Health | The player gains hit points | Not yet |
-| Leucine | ![Leucine](sprites/leucine.png) | Shield | A temporary shield | Not yet |
-| Lysine | ![Lysine](sprites/lysine.png) | Shield | A temporary shield | Not yet |
-| Methionine | ![Methionine](sprites/methionine.png) | Shield | A temporary shield | Not yet |
-| Phenylalanine | ![Phenylalanine](sprites/phenylalanine.png) | Shield | A temporary shield | Not yet |
-| Proline | ![Proline](sprites/proline.png) | Shield | A temporary shield | Not yet |
-| Serine | ![Serine](sprites/serine.png) | Mix speeds | The horizontal and vertical speed of each player are swapped | Yes |
-| Threonine | ![Threonine](sprites/threonine.png) | Shield | A temporary shield | Not yet |
-| Tryptophan | ![Tryptophan](sprites/tryptophan.png) | Shield | A temporary shield | Not yet |
-| Tyrosine | ![Tyrosine](sprites/tyrosine.png) | Shield | A temporary shield | Not yet |
-| Valine | ![Valine](sprites/valine.png) | Shield | A temporary shield | Not yet |
+You can choose an amino acid by its name or by one of its DNA triplets,
+see [the 'Play' page](play.md#menus).
+
+| Amino acid | Sprite | DNA triplets | Power | What it does | Works already? |
+| ---------- | ------ | ------------ | ----- | ------------ | -------------- |
+| Alanine | ![Alanine](sprites/alanine.png) | `GCA`, `GCC`, `GCG`, `GCT` | Cease fire | For 5 seconds, only this player can shoot | Yes |
+| Arginine | ![Arginine](sprites/arginine.png) | `AGA`, `AGG`, `CGA`, `CGC`, `CGG`, `CGT` | Mix speeds | The horizontal and vertical speed of each player are swapped | Yes |
+| Asparagine | ![Asparagine](sprites/asparagine.png) | `AAC`, `AAT` | Reverse speed | All players move in the opposite direction | Not yet |
+| Aspartic acid | ![Aspartic acid](sprites/aspartic_acid.png) | `GAC`, `GAT` | Slowdown | All players stop moving | Not yet |
+| Cysteine | ![Cysteine](sprites/cysteine.png) | `TGC`, `TGT` | Switch players | All players switch places | Not yet |
+| Glutamic acid | ![Glutamic acid](sprites/glutamic_acid.png) | `GAA`, `GAG` | Teleport | The player goes to the center of the world | Not yet |
+| Glutamine | ![Glutamine](sprites/glutamine.png) | `CAA`, `CAG` | Kamikaze | All players lose hit points | Not yet |
+| Glycine | ![Glycine](sprites/glycine.png) | `GGA`, `GGC`, `GGG`, `GGT` | Stop bullets | All bullets stop moving | Yes |
+| Histidine | ![Histidine](sprites/histidine.png) | `CAC`, `CAT` | Turbo boost | All players go faster | Not yet |
+| Isoleucine | ![Isoleucine](sprites/isoleucine.png) | `ATA`, `ATC`, `ATT` | Health | The player gains hit points | Not yet |
+| Leucine | ![Leucine](sprites/leucine.png) | `CTA`, `CTC`, `CTG`, `CTT`, `TTA`, `TTG` | Shield | A temporary shield | Not yet |
+| Lysine | ![Lysine](sprites/lysine.png) | `AAA`, `AAG` | Shield | A temporary shield | Not yet |
+| Methionine | ![Methionine](sprites/methionine.png) | `ATG` | Shield | A temporary shield | Not yet |
+| Phenylalanine | ![Phenylalanine](sprites/phenylalanine.png) | `TTC`, `TTT` | Shield | A temporary shield | Not yet |
+| Proline | ![Proline](sprites/proline.png) | `CCA`, `CCC`, `CCG`, `CCT` | Shield | A temporary shield | Not yet |
+| Serine | ![Serine](sprites/serine.png) | `AGC`, `AGT`, `TCA`, `TCC`, `TCG`, `TCT` | Mix speeds | The horizontal and vertical speed of each player are swapped | Yes |
+| Threonine | ![Threonine](sprites/threonine.png) | `ACA`, `ACC`, `ACG`, `ACT` | Shield | A temporary shield | Not yet |
+| Tryptophan | ![Tryptophan](sprites/tryptophan.png) | `TGG` | Shield | A temporary shield | Not yet |
+| Tyrosine | ![Tyrosine](sprites/tyrosine.png) | `TAC`, `TAT` | Shield | A temporary shield | Not yet |
+| Valine | ![Valine](sprites/valine.png) | `GTA`, `GTC`, `GTG`, `GTT` | Shield | A temporary shield | Not yet |
 
 <!-- markdownlint-enable MD013 -->

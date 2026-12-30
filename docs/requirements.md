@@ -117,11 +117,15 @@ These requirements are not enforced yet, see R1.2.
 
 | ID | Requirement | Status | Proof |
 | ---- | ------------- | -------- | ------- |
-| R9.1 | It shows the text 'Choose Your Amino Acid' and, for each player, its number, amino acid, the name of that amino acid and its keys | Done | [1](screenshots/choose_amino_acids_1_0.png) |
+| R9.1 | It shows the text 'Choose Your Amino Acid' and, for each player, its number, amino acid, the name of that amino acid, a DNA triplet of that amino acid and its keys | Done | [1](screenshots/choose_amino_acids_1_0.png) |
 | R9.2 | Each player has its own text color: magenta, yellow, green and red for player 1, 2, 3 and 4 | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/menu_sfml.cpp#L148) |
 | R9.3 | Each player can go to the previous and next amino acid, in alphabetical order. The first and last do not wrap around | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/menu_test.cpp#L18), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/menu_test.cpp#L32), [3](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/amino_acid_test.cpp#L9) |
 | R9.4 | Player 1 does so with the up and down arrow keys, player 2 with `W` and `S`, player 3 and 4 with the `Y` and `A` buttons of their gamepads | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/choose_amino_acids_menu_sfml.cpp#L147) |
 | R9.5 | The space bar goes to [the battle screen](#10-battle-screen), `Escape` quits | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/choose_amino_acids_menu_sfml.cpp#L125) |
+| R9.6 | The 'Choose your player' screen has a black background | Done | [1](screenshots/choose_amino_acids_1_0.png) |
+| R9.7 | The 'Choose your player' screen allows a player to select an amino acid by the DNA triplet that corresponds to the amino acid | Done | [1](screenshots/choose_amino_acids_1_0.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/dna.rs) |
+| R9.8 | Each player can select the name or one of the three letters of the DNA triplet, after which it can be changed. Player 1 does so with the left and right arrow keys, player 2 with `A` and `D`, player 3 and 4 with the `X` and `B` buttons of their gamepads | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/menus.rs) |
+| R9.9 | The three stop codons, `TAA`, `TAG` and `TGA`, are skipped, as these have no amino acid | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/dna.rs) |
 
 ## 10. Battle screen
 

@@ -22,8 +22,15 @@ Player 1 and 2 use the keyboard, player 3 and 4 each need a gamepad.
 | Choose an amino acid, player 1 | Up and down arrow keys |
 | Choose an amino acid, player 2 | `W` and `S` |
 | Choose an amino acid, player 3 and 4 | `Y` and `A` on the gamepad |
+| Select the name or a letter of the DNA triplet, player 1 | Left and right arrow keys |
+| Select the name or a letter of the DNA triplet, player 2 | `A` and `D` |
+| Select the name or a letter of the DNA triplet, player 3 and 4 | `X` and `B` on the gamepad |
 | New game, after a battle | `N` |
 | Quit, or back to the first screen in a web browser | `Escape` |
+
+When a letter of the DNA triplet is selected,
+the keys to choose an amino acid change that letter.
+[The 'Amino Acids' page](amino_acids.md) has the DNA triplets of each amino acid.
 
 ## Battle
 
