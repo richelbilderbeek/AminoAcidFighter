@@ -208,6 +208,19 @@ fn both_players_can_shoot_at_the_same_time() {
 }
 
 #[test]
+fn a_bullet_disappears_from_the_screen_after_10_seconds() {
+    let mut app = create_app();
+    start_battle(&mut app);
+    press(&mut app, KeyCode::Space);
+    assert_eq!(count::<BulletImage>(&mut app), 1);
+    for _ in 0..600 {
+        app.update();
+    }
+    assert_eq!(battle(&app).bullets().len(), 0);
+    assert_eq!(count::<BulletImage>(&mut app), 0);
+}
+
+#[test]
 fn a_cease_fire_is_shown() {
     let mut app = create_app();
     start_battle(&mut app);

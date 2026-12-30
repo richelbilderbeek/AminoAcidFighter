@@ -13,3 +13,6 @@ wordlist.dic
 
 # Created by scripts/play_in_browser.py
 browser_screenshots/
+
+# Created by Python
+__pycache__/
