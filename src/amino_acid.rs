@@ -210,6 +210,21 @@ mod tests {
     }
 
     #[test]
+    fn the_website_shows_each_amino_acid_with_the_image_of_the_game() {
+        let page = std::fs::read_to_string("docs/amino_acids.md").unwrap();
+        for amino_acid in AminoAcid::ALL {
+            let image_path = amino_acid.image_path();
+            let sprite_path = image_path.replace("amino_acids/", "sprites/");
+            let name = amino_acid.name();
+            assert!(page.contains(&format!("| {name} | ![{name}]({sprite_path}) |")));
+            assert_eq!(
+                std::fs::read(Path::new("docs").join(sprite_path)).unwrap(),
+                std::fs::read(Path::new("assets").join(image_path)).unwrap()
+            );
+        }
+    }
+
+    #[test]
     fn each_amino_acid_has_its_power() {
         let expected_powers = [
             PowerType::CeaseFire,

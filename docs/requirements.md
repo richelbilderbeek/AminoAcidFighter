@@ -123,7 +123,7 @@ These requirements are not enforced yet, see R1.2.
 
 | ID | Requirement | Status | Proof |
 | ---- | ------------- | -------- | ------- |
-| R10.1 | It shows the players and bullets, on a background | Done | [1](screenshots/cease_fire_1_0.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/20) |
+| R10.1 | It shows the players and bullets | Done | [1](screenshots/cease_fire_1_0.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/20) |
 | R10.2 | Each player has a red life bar in its corner, of which the length shows its hit points | Done | [1](screenshots/cease_fire_1_0.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/4) |
 | R10.3 | Each player that is alive has a blue circle around it, in which it can be hit | Done | [1](screenshots/cease_fire_1_0.png) |
 | R10.4 | Player 1 uses the keyboard: the arrow keys to move, space to shoot and right shift to use its power | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/player_sfml.cpp#L385) |
@@ -132,6 +132,7 @@ These requirements are not enforced yet, see R1.2.
 | R10.7 | Multiple keys can be pressed at the same time | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/issues/7) |
 | R10.8 | Holding a key repeats its action, except for using a power | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/pull/32) |
 | R10.9 | The battle ends when at most one player is alive, after which [the winner screen](#11-winner-screen) is shown | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/game_sfml.cpp#L301) |
+| R10.10 | The Battle Screen has a completely black background | Done | [1](screenshots/battle_1_0.png) |
 
 ## 11. Winner screen
 
@@ -183,5 +184,6 @@ These requirements are not enforced yet, see R1.2.
 | R15.3 | The 'Screenshots' page has screenshots of the game | Done | [1](screenshots.md) |
 | R15.4 | The 'History' page has the history of the game | Done | [1](history.md) |
 | R15.5 | The visitors of each page are counted with GoatCounter | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/docs/javascripts/goatcounter.js) |
+| R15.6 | The website has a page called 'Amino Acids'. This page shows the sprites of all amino acids, as well as their powers | Done | [1](amino_acids.md) |
 
 <!-- markdownlint-enable MD013 -->

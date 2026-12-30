@@ -67,14 +67,6 @@ fn spawn_battle_screen(
     mut materials: ResMut<Assets<ColorMaterial>>,
 ) {
     let on_exit = DespawnOnExit(AppState::Battle);
-    commands.spawn((
-        on_exit.clone(),
-        Sprite {
-            image: asset_server.load("background.png"),
-            custom_size: Some(Vec2::splat(WORLD_SIZE as f32)),
-            ..default()
-        },
-    ));
     let circle = meshes.add(Annulus::new(
         HIT_RADIUS as f32,
         HIT_RADIUS as f32 + CIRCLE_THICKNESS,

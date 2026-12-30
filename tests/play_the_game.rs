@@ -183,6 +183,13 @@ fn the_music_plays_until_the_battle() {
 }
 
 #[test]
+fn the_battle_has_a_black_background() {
+    let mut app = create_app();
+    start_battle(&mut app);
+    assert_eq!(app.world().resource::<ClearColor>().0, Color::BLACK);
+}
+
+#[test]
 fn the_space_bar_that_starts_the_battle_does_not_shoot() {
     let mut app = create_app();
     start_battle(&mut app);

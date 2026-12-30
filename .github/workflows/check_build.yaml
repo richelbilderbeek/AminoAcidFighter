@@ -13,6 +13,8 @@ on:
       - Cargo.lock
       - "assets/**"
       - "docs/web/**"
+      - docs/amino_acids.md
+      - "docs/sprites/**"
       - scripts/build_web.sh
       - scripts/play_in_browser.py
   pull_request:

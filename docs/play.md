@@ -48,4 +48,4 @@ Watch out: your own bullets hurt you too.
 | Glycine | Stop bullets: all bullets stop moving |
 
 The powers of the other amino acids have no effect yet,
-see [the requirements](requirements.md#7-powers).
+see [the 'Amino Acids' page](amino_acids.md).
