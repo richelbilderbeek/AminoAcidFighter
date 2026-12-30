@@ -17,6 +17,7 @@ These requirements are not enforced yet, see R1.2.
 | R1.2 | These requirements are not enforced yet: there is no test nor CI script that checks that the requirements are true, nor that each requirement has a test | Done | - |
 | R1.3 | The requirements are extracted from the website and the code of [the last C++ version](https://github.com/richelbilderbeek/AminoAcidFighter/tree/9cfa9920b6934541f095b96333e21a7bc2c30810). The proof of most requirements is still the C++ code | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/tree/9cfa9920b6934541f095b96333e21a7bc2c30810) |
 | R1.4 | Each requirement has a number, `Ra.b`, where `a` is its section and `b` its place in the section | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/docs/requirements.md) |
+| R1.5 | The requirements of the different screens of the game show a screenshot of that screen after its heading and before the requirements | Done | [1](#8-choose-the-number-of-players-screen), [2](#9-choose-the-amino-acids-screen), [3](#10-battle-screen), [4](#11-winner-screen) |
 
 ## 2. Game
 
@@ -93,6 +94,8 @@ These requirements are not enforced yet, see R1.2.
 
 ## 8. Choose the number of players screen
 
+![The screen to choose the number of players](screenshots/choose_number_of_players_1_0.png)
+
 | ID | Requirement | Status | Proof |
 | ---- | ------------- | -------- | ------- |
 | R8.1 | This is the first screen | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/program.cpp#L40) |
@@ -104,6 +107,8 @@ These requirements are not enforced yet, see R1.2.
 
 ## 9. Choose the amino acids screen
 
+![The screen to choose the amino acids](screenshots/choose_amino_acids_1_0.png)
+
 | ID | Requirement | Status | Proof |
 | ---- | ------------- | -------- | ------- |
 | R9.1 | It shows the text 'Choose Your Amino Acid' and, for each player, its number, amino acid, the name of that amino acid and its keys | Done | [1](screenshots/choose_amino_acids_1_0.png) |
@@ -113,6 +118,8 @@ These requirements are not enforced yet, see R1.2.
 | R9.5 | The space bar goes to [the battle screen](#10-battle-screen), `Escape` quits | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/choose_amino_acids_menu_sfml.cpp#L125) |
 
 ## 10. Battle screen
+
+![The battle screen](screenshots/battle_1_0.png)
 
 | ID | Requirement | Status | Proof |
 | ---- | ------------- | -------- | ------- |
@@ -127,6 +134,8 @@ These requirements are not enforced yet, see R1.2.
 | R10.9 | The battle ends when at most one player is alive, after which [the winner screen](#11-winner-screen) is shown | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/game_sfml.cpp#L301) |
 
 ## 11. Winner screen
+
+![The winner screen](screenshots/winner_1_0.png)
 
 | ID | Requirement | Status | Proof |
 | ---- | ------------- | -------- | ------- |
@@ -151,7 +160,7 @@ These requirements are not enforced yet, see R1.2.
 | R13.4 | The game is written in Rust, using the Bevy game engine, instead of C++ and SFML | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/pull/32) |
 | R13.5 | The game can be played in a web browser | Done | [1](play.md) |
 | R13.6 | The game is free software, with the GPL 3.0 license | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/LICENSE) |
-| R13.7 | The game has 100% code coverage | To do | - |
+| R13.7 | The game has 100% code coverage. This excludes `src/main.rs`, which only starts the game | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/.github/workflows/check_build.yaml) |
 
 ## 14. Continuous integration
 
@@ -163,7 +172,7 @@ These requirements are not enforced yet, see R1.2.
 | R14.4 | A CI script checks the style of all Markdown files | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/.github/workflows/check_markdown.yaml) |
 | R14.5 | A CI script checks the spelling of all Markdown files | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/.github/workflows/check_spelling.yaml) |
 | R14.6 | A CI script checks for broken links | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/.github/workflows/check_links.yaml) |
-| R14.7 | A CI script checks the code coverage | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/.github/workflows/check_build.yaml) |
+| R14.7 | A CI script checks the code coverage. It fails when this is below 100% | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/.github/workflows/check_build.yaml) |
 
 ## 15. Website
 

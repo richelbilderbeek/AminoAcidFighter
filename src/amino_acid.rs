@@ -210,10 +210,29 @@ mod tests {
     }
 
     #[test]
-    fn some_amino_acids_have_their_known_power() {
-        assert_eq!(AminoAcid::Alanine.power(), PowerType::CeaseFire);
-        assert_eq!(AminoAcid::Glycine.power(), PowerType::StopBullets);
-        assert_eq!(AminoAcid::Serine.power(), PowerType::MixSpeeds);
-        assert_eq!(AminoAcid::Tyrosine.power(), PowerType::Shield);
+    fn each_amino_acid_has_its_power() {
+        let expected_powers = [
+            PowerType::CeaseFire,
+            PowerType::MixSpeeds,
+            PowerType::ReverseSpeed,
+            PowerType::Slowdown,
+            PowerType::SwitchPlayers,
+            PowerType::Teleport,
+            PowerType::Kamikaze,
+            PowerType::StopBullets,
+            PowerType::TurboBoost,
+            PowerType::Health,
+            PowerType::Shield,
+            PowerType::Shield,
+            PowerType::Shield,
+            PowerType::Shield,
+            PowerType::Shield,
+            PowerType::MixSpeeds,
+            PowerType::Shield,
+            PowerType::Shield,
+            PowerType::Shield,
+            PowerType::Shield,
+        ];
+        assert_eq!(AminoAcid::ALL.map(AminoAcid::power), expected_powers);
     }
 }

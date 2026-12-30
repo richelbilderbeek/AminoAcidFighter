@@ -55,10 +55,11 @@ jobs:
 
       - uses: taiki-e/install-action@cargo-tarpaulin
 
-      - name: Run the tests and measure the code coverage
-        run: cargo tarpaulin --engine llvm --exclude-files src/main.rs --timeout 600 --out Stdout --out Xml
+      - name: Run the tests, fails if the code coverage is below 100%
+        run: cargo tarpaulin --engine llvm --exclude-files src/main.rs --timeout 600 --fail-under 100 --out Stdout --out Xml
 
       - name: Upload code coverage to Codecov
+        if: ${{ !cancelled() }}
         uses: codecov/codecov-action@v5
         with:
           files: cobertura.xml

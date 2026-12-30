@@ -2,9 +2,10 @@
 
 use amino_acid_fighter::GamePlugin;
 use amino_acid_fighter::amino_acid::AminoAcid;
-use amino_acid_fighter::app_state::AppState;
+use amino_acid_fighter::app_state::{AppState, CanQuit};
 use amino_acid_fighter::battle::{Battle, Outcome};
 use amino_acid_fighter::battle_screen::{BattleOutcome, BulletImage, CeaseFireText};
+use amino_acid_fighter::drawing::player_color;
 use amino_acid_fighter::menus::{ChosenAminoAcids, Music};
 use bevy::input::gamepad::{
     GamepadConnection, GamepadConnectionEvent, RawGamepadButtonChangedEvent, RawGamepadEvent,
@@ -219,6 +220,26 @@ fn a_cease_fire_is_shown() {
 }
 
 #[test]
+fn the_cease_fire_text_has_the_color_of_the_player_that_uses_it() {
+    let mut app = create_app();
+    press(&mut app, KeyCode::Space);
+    assert_eq!(chosen(&app), [AminoAcid::Alanine; 2]);
+    press(&mut app, KeyCode::Space);
+    let get_color = |app: &mut App| {
+        app.world_mut()
+            .query_filtered::<&TextColor, With<CeaseFireText>>()
+            .single(app.world())
+            .unwrap()
+            .0
+    };
+    press(&mut app, KeyCode::KeyQ);
+    assert_eq!(get_color(&mut app), player_color(1));
+    // When both players use a cease fire, the text belongs to neither
+    press(&mut app, KeyCode::ShiftRight);
+    assert_eq!(get_color(&mut app), Color::WHITE);
+}
+
+#[test]
 fn a_battle_can_be_won_and_a_new_game_started() {
     let mut app = create_app();
     start_battle(&mut app);
@@ -261,4 +282,14 @@ fn escape_quits() {
     let mut app = create_app();
     send_key(&mut app, KeyCode::Escape, ButtonState::Pressed);
     assert_eq!(app.should_exit(), Some(AppExit::Success));
+}
+
+#[test]
+fn escape_goes_to_the_first_screen_in_a_web_browser() {
+    let mut app = create_app();
+    app.insert_resource(CanQuit(false));
+    start_battle(&mut app);
+    press(&mut app, KeyCode::Escape);
+    assert_eq!(state(&app), AppState::ChooseNumberOfPlayers);
+    assert_eq!(app.should_exit(), None);
 }

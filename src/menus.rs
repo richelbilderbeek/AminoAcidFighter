@@ -1,7 +1,7 @@
 //! The screens to choose the number of players and the amino acids
 
 use crate::amino_acid::AminoAcid;
-use crate::app_state::{AppState, quit_with_escape};
+use crate::app_state::{AppState, CanQuit, quit_with_escape};
 use crate::battle::{Battle, MAX_NUMBER_OF_PLAYERS, MIN_NUMBER_OF_PLAYERS, create_players};
 use crate::controls::{FIRST_GAMEPAD_PLAYER, sort_gamepads};
 use crate::drawing::{
@@ -267,6 +267,7 @@ pub struct MenusPlugin;
 impl Plugin for MenusPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<ChosenAminoAcids>()
+            .init_resource::<CanQuit>()
             .add_systems(
                 OnEnter(AppState::ChooseNumberOfPlayers),
                 (
