@@ -189,6 +189,7 @@ void game::do_action(const int player_index, const action any_action)
     get_player(*this, player_index).start_using_power();
     switch (t)
     {
+      case power_type::mix_speed: do_mix_speed(*this); break;
       case power_type::stop_bullets: stop_bullets(*this); break;
       default: break;
     }
