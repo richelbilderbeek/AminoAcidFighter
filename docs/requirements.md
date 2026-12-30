@@ -71,6 +71,7 @@ These requirements are not enforced yet, see R1.2.
 | R6.4 | A bullet hits each player within 25 pixels of it, including the player that shot it | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/game_test.cpp#L188), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/player.cpp#L148) |
 | R6.5 | A player loses 0.05 hit points for each bullet that hits it, for each frame | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/player.cpp#L145) |
 | R6.6 | A bullet that hits a player slows down by an extra 0.1% each frame | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/game.cpp#L199) |
+| R6.7 | Bullets are white, to ensure maximum visibility | Done | [1](screenshots/battle_1_0.png) |
 
 ## 7. Powers
 

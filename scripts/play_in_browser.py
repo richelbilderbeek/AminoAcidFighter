@@ -23,6 +23,7 @@ BLACK = (0, 0, 0)
 GRAY = (128, 128, 128)
 MAGENTA = (255, 0, 255)
 RED = (255, 0, 0)
+WHITE = (255, 255, 255)
 YELLOW = (255, 255, 0)
 
 # The colors that each screen must have, with the minimum number of pixels
@@ -33,8 +34,8 @@ EXPECTED_COLORS = {
     "2_amino_acids": {GRAY: 250_000, MAGENTA: 500, YELLOW: 500},
     # A black background and two life bars of 100 x 10 pixels
     "3_battle": {BLACK: 300_000, RED: 1900},
-    # The text 'Cease fire!' in magenta and a red circle around player 2
-    "4_cease_fire": {BLACK: 300_000, RED: 2050, MAGENTA: 200},
+    # The text 'Cease fire!' in magenta, a red circle around player 2 and white bullets
+    "4_cease_fire": {BLACK: 300_000, RED: 2050, MAGENTA: 200, WHITE: 60},
     "5_first_screen_again": {BLACK: 300_000, MAGENTA: 1000},
 }
 
