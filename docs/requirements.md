@@ -210,5 +210,6 @@ These requirements are not enforced yet, see R1.2.
 | R16.4 | The controls are documented on the website | Done | [1](play.md#controls) |
 | R16.5 | Player 1 uses the keys QWEASDZXC, player 2 uses RTYFGHVBN, player 3 uses UIOJKLM, comma and dot, and player 4 uses 1 to 9 on the numpad | Done | [1](play.md#controls), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/controls.rs) |
 | R16.6 | The first action key, at the top-left, uses the power of the player. The other three action keys do nothing yet | Done | [1](play.md#controls), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/controls.rs) |
+| R16.7 | Upon a new release, the devlog post is posted to LinkedIn | To do | [1](https://github.com/richelbilderbeek/AminoAcidFighter/issues/33) |
 
 <!-- markdownlint-enable MD013 -->
