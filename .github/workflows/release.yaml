@@ -1,0 +1,170 @@
+# When a version tag, such as v1.0, is pushed:
+#
+# - create a GitHub release with the game for Linux, Windows, macOS and web browsers
+# - upload the version for web browsers to https://richelbilderbeek.itch.io/amino-acid-fighter
+#
+# The upload needs the repository secret BUTLER_API_KEY,
+# from https://itch.io/user/settings/api-keys
+#
+# When started by hand, from a branch, it only tests that everything can be built
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build_desktop_version:
+    strategy:
+      matrix:
+        include:
+          # An old Ubuntu, so that the game runs on many Linux distributions
+          - os: ubuntu-22.04
+            platform: linux
+            executable: amino_acid_fighter
+          - os: windows-latest
+            platform: windows
+            executable: amino_acid_fighter.exe
+          - os: macos-latest
+            platform: macos
+            executable: amino_acid_fighter
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check that the game has the same version as the tag
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: |
+          version=$(grep -m 1 '^version' Cargo.toml | cut -d '"' -f 2)
+          # Version 1.0.0 matches the tags v1.0.0 and v1.0
+          if [ "v$version" != "$GITHUB_REF_NAME" ] && [ "v$version" != "$GITHUB_REF_NAME.0" ]; then
+            echo "::error::Cargo.toml has version $version, the tag is $GITHUB_REF_NAME"
+            exit 1
+          fi
+
+      - name: Install the libraries Bevy needs
+        if: matrix.platform == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          # Not the cache of another Ubuntu, that has newer libraries
+          key: ${{ matrix.os }}
+
+      - name: Build the game
+        shell: bash
+        run: |
+          # Without this, players on Windows need to install the Visual C++ runtime
+          if [ "${{ matrix.platform }}" = "windows" ]; then
+            export RUSTFLAGS="-C target-feature=+crt-static"
+          fi
+          cargo build --release
+
+      - name: Package the game with its assets
+        shell: bash
+        run: |
+          name="amino_acid_fighter_${{ matrix.platform }}"
+          mkdir "$name"
+          cp "target/release/${{ matrix.executable }}" "$name/"
+          cp -r assets LICENSE README.md "$name/"
+          # Windows has no zip, but has 7-Zip
+          if [ "${{ matrix.platform }}" = "windows" ]; then
+            7z a "$name.zip" "$name"
+          else
+            zip -qr "$name.zip" "$name"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.platform }}
+          path: "*.zip"
+
+  build_browser_version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Find the version of wasm-bindgen in Cargo.lock
+        run: |
+          version=$(grep -A1 '^name = "wasm-bindgen"$' Cargo.lock | grep version | cut -d '"' -f 2)
+          echo "WASM_BINDGEN_VERSION=$version" >> "$GITHUB_ENV"
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@${{ env.WASM_BINDGEN_VERSION }}
+
+      - name: Build the browser version
+        run: ./scripts/build_web.sh
+
+      - name: Package it, with its page at the top, as itch.io needs
+        run: cd docs/web && zip -r ../../amino_acid_fighter_web.zip .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: "*.zip"
+
+  create_release:
+    if: github.ref_type == 'tag'
+    needs: [build_desktop_version, build_browser_version]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          merge-multiple: true
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" release/*.zip --verify-tag \
+            --title "$GITHUB_REF_NAME" \
+            --notes-file "docs/release_notes/$GITHUB_REF_NAME.md"
+
+  upload_to_itch:
+    if: github.ref_type == 'tag'
+    needs: build_browser_version
+    runs-on: ubuntu-latest
+    env:
+      BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+    steps:
+      - name: Check that the itch.io API key is set
+        run: |
+          if [ -z "$BUTLER_API_KEY" ]; then
+            echo "::error::Add the repository secret BUTLER_API_KEY, then re-run this job"
+            exit 1
+          fi
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: web
+
+      - name: Install butler, the upload tool of itch.io
+        run: |
+          curl -sSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip -d butler
+          chmod +x butler/butler
+
+      - name: Upload to itch.io
+        run: |
+          ./butler/butler push amino_acid_fighter_web.zip \
+            richelbilderbeek/amino-acid-fighter:html5 --userversion "${GITHUB_REF_NAME#v}"

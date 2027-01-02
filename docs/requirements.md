@@ -209,6 +209,8 @@ These requirements are not enforced yet, see R1.2.
 | R14.6 | A CI script checks for broken links | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/.github/workflows/check_links.yaml) |
 | R14.7 | A CI script checks the code coverage. It fails when this is below 100% | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/.github/workflows/check_build.yaml) |
 | R14.8 | The game's code coverage is displayed as a badge in the root `README.md` file | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/README.md#L9) |
+| R14.9 | When a version tag, such as `v1.0`, is pushed, a CI script creates a release with the game for Linux, Windows, macOS and web browsers | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/.github/workflows/release.yaml) |
+| R14.10 | That CI script also uploads the browser version to itch.io | To do | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/.github/workflows/release.yaml) |
 
 ## 15. Website
 
