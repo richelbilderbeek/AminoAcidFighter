@@ -1,14 +1,16 @@
 //! The rules of a battle, without how it is shown.
-//! See the sections 'World', 'Players', 'Bullets' and 'Powers' of the requirements
+//! See the sections 'World', 'Players', 'Laser' and 'Powers' of the requirements
 
 use crate::amino_acid::AminoAcid;
-use crate::bullet::Bullet;
-use crate::player::Player;
+use crate::player::{Player, SHOT_DURATION};
 use crate::power::{ActivePower, PowerType};
 use bevy::prelude::Resource;
 
 /// The width and height of the world, in pixels
 pub const WORLD_SIZE: f64 = 600.0;
+
+/// The number of frames per second
+pub const FRAMES_PER_SECOND: f64 = 60.0;
 
 /// The minimum number of players
 pub const MIN_NUMBER_OF_PLAYERS: usize = 2;
@@ -40,7 +42,6 @@ pub enum Outcome {
 #[derive(Clone, Debug, PartialEq, Resource)]
 pub struct Battle {
     players: Vec<Player>,
-    bullets: Vec<Bullet>,
     active_powers: Vec<ActivePower>,
 }
 
@@ -64,7 +65,6 @@ impl Battle {
     pub fn with_players(players: Vec<Player>) -> Self {
         Self {
             players,
-            bullets: Vec::new(),
             active_powers: Vec::new(),
         }
     }
@@ -74,17 +74,20 @@ impl Battle {
         &self.players
     }
 
-    #[must_use]
-    pub fn bullets(&self) -> &[Bullet] {
-        &self.bullets
-    }
-
     /// Is the player using its power?
     #[must_use]
     pub fn is_using_power(&self, player_index: usize) -> bool {
         self.active_powers
             .iter()
             .any(|power| power.player_index == player_index)
+    }
+
+    /// Does the player have a shield?
+    #[must_use]
+    pub fn is_shielded(&self, player_index: usize) -> bool {
+        self.active_powers.iter().any(|power| {
+            power.player_index == player_index && power.power_type == PowerType::Shield
+        })
     }
 
     /// The indices of the players that use a cease fire
@@ -117,24 +120,21 @@ impl Battle {
             Action::Decelerate => player.decelerate(),
             Action::TurnLeft => player.turn_left(),
             Action::TurnRight => player.turn_right(),
-            Action::Shoot => self.shoot(player_index),
+            // The laser shoots in the next frame, if it is recharged
+            Action::Shoot => player.wants_to_shoot = true,
             Action::UsePower => self.use_power(player_index),
-        }
-    }
-
-    fn shoot(&mut self, player_index: usize) {
-        if self.can_shoot(player_index) {
-            self.bullets
-                .push(self.players[player_index].create_bullet());
         }
     }
 
     fn use_power(&mut self, player_index: usize) {
         let player = &mut self.players[player_index];
-        if player.frames_until_power > 0 {
+        let Some(power_type) = player
+            .amino_acid
+            .power()
+            .filter(|_| player.frames_until_power == 0)
+        else {
             return;
-        }
-        let power_type = player.amino_acid.power();
+        };
         player.frames_until_power = power_type.duration() + power_type.recharge_duration();
         self.active_powers.push(ActivePower {
             player_index,
@@ -147,8 +147,9 @@ impl Battle {
                     std::mem::swap(&mut player.speed_x, &mut player.speed_y);
                 }
             }
-            PowerType::StopBullets => self.bullets.iter_mut().for_each(Bullet::stop),
-            // A cease fire has effect while it is active, the others have no effect yet
+            PowerType::StopPlayers => self.players.iter_mut().for_each(Player::stop),
+            // A cease fire, move sideways and shield have effect while active,
+            // the others have no effect yet
             _ => {}
         }
     }
@@ -158,24 +159,45 @@ impl Battle {
         for player in &mut self.players {
             player.step(WORLD_SIZE);
         }
-        for bullet in &mut self.bullets {
-            bullet.step(WORLD_SIZE);
-            bullet.slow_down();
+        for power in &self.active_powers {
+            if power.power_type == PowerType::MoveSideways {
+                self.players[power.player_index].move_sideways(WORLD_SIZE);
+            }
+        }
+        for index in 0..self.players.len() {
+            let is_allowed_to_shoot = self.can_shoot(index);
+            self.players[index].step_laser(is_allowed_to_shoot);
         }
         self.do_damage();
-        self.bullets.retain(Bullet::is_alive);
         for power in &mut self.active_powers {
             power.frames_left = power.frames_left.saturating_sub(1);
         }
         self.active_powers.retain(|power| power.frames_left > 0);
     }
 
+    /// Let the lasers do damage to the other players.
+    /// All lasers do so at the same time, so that two players can kill each other
     fn do_damage(&mut self) {
-        for player in self.players.iter_mut().filter(|player| player.is_alive()) {
-            for bullet in &mut self.bullets {
-                if player.is_hit_by(bullet, WORLD_SIZE) {
-                    player.lose_hit_points();
-                    bullet.slow_down();
+        let shooters: Vec<_> = self
+            .players
+            .iter()
+            .copied()
+            .enumerate()
+            .filter(|(_, shooter)| shooter.is_shooting())
+            .collect();
+        let is_shielded: Vec<_> = (0..self.players.len())
+            .map(|player_index| self.is_shielded(player_index))
+            .collect();
+        for (player_index, player) in self.players.iter_mut().enumerate() {
+            if is_shielded[player_index] {
+                continue;
+            }
+            for (shooter_index, shooter) in &shooters {
+                if *shooter_index != player_index
+                    && player.is_hit_by(shooter.crosshair(), WORLD_SIZE)
+                {
+                    player.hit_points -=
+                        shooter.amino_acid.laser_damage() / f64::from(SHOT_DURATION);
                 }
             }
         }
@@ -214,7 +236,7 @@ pub fn create_players(amino_acids: &[AminoAcid]) -> Vec<Player> {
 mod tests {
     use super::*;
 
-    /// Player 1 has cease fire, player 2 has stop bullets, player 3 has mix speeds
+    /// Player 1 has cease fire, player 2 has stop players, player 3 has mix speeds
     fn create_test_battle() -> Battle {
         Battle::new(&[AminoAcid::Alanine, AminoAcid::Glycine, AminoAcid::Serine])
     }
@@ -250,7 +272,18 @@ mod tests {
     fn a_player_can_shoot() {
         let mut battle = create_test_battle();
         battle.do_action(0, Action::Shoot);
-        assert_eq!(battle.bullets().len(), 1);
+        battle.step();
+        assert!(battle.players()[0].is_shooting());
+        assert!(!battle.players()[1].is_shooting());
+    }
+
+    /// Put a player such that the crosshair of another player is in its weak spot
+    fn put_in_crosshair(battle: &mut Battle, player_index: usize, shooter_index: usize) {
+        let crosshair = battle.players[shooter_index].crosshair();
+        let weak_spot = battle.players[player_index].weak_spot();
+        let player = &mut battle.players[player_index];
+        player.x = (player.x + crosshair.0 - weak_spot.0).rem_euclid(WORLD_SIZE);
+        player.y = (player.y + crosshair.1 - weak_spot.1).rem_euclid(WORLD_SIZE);
     }
 
     #[test]
@@ -301,27 +334,51 @@ mod tests {
     }
 
     #[test]
-    fn a_bullet_does_damage_and_slows_down() {
+    fn a_laser_does_damage_only_in_its_crosshair() {
         let mut battle = create_test_battle();
+        put_in_crosshair(&mut battle, 1, 0);
+        // Player 3 is halfway the laser
+        let (start, end) = (
+            battle.players[0].laser_start(),
+            battle.players[0].crosshair(),
+        );
+        let weak_spot = battle.players[2].weak_spot();
+        battle.players[2].x += f64::midpoint(start.0, end.0) - weak_spot.0;
+        battle.players[2].y += f64::midpoint(start.1, end.1) - weak_spot.1;
         battle.do_action(0, Action::Shoot);
-        (battle.bullets[0].x, battle.bullets[0].y) = battle.players[1].weak_spot();
         battle.step();
-        assert!((battle.players()[1].hit_points - 99.95).abs() < 1e-9);
-        assert!((battle.players()[0].hit_points - 100.0).abs() < 1e-9);
-        let speed = battle.bullets()[0]
-            .speed_x
-            .hypot(battle.bullets()[0].speed_y);
-        assert!((speed - 1.5 * 0.999 * 0.999).abs() < 1e-9);
+        let expected_damage = 0.1 * 89.09 / 30.0;
+        let damages: Vec<_> = battle
+            .players()
+            .iter()
+            .map(|player| 100.0 - player.hit_points)
+            .collect();
+        assert!(damages[0].abs() < 1e-9);
+        assert!((damages[1] - expected_damage).abs() < 1e-9);
+        assert!(damages[2].abs() < 1e-9);
     }
 
     #[test]
-    fn a_bullet_disappears_after_600_frames() {
+    fn a_laser_that_is_off_does_no_damage() {
         let mut battle = create_test_battle();
-        battle.do_action(0, Action::Shoot);
-        step(&mut battle, 599);
-        assert_eq!(battle.bullets().len(), 1);
-        step(&mut battle, 1);
-        assert_eq!(battle.bullets().len(), 0);
+        put_in_crosshair(&mut battle, 1, 0);
+        battle.step();
+        assert!((battle.players()[1].hit_points - 100.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn a_player_does_not_damage_itself() {
+        for amino_acid in AminoAcid::ALL {
+            let mut battle = Battle::new(&[amino_acid; 2]);
+            // Player 2 is out of reach
+            battle.players[1].hit_points = 0.0;
+            for _ in 0..3600 {
+                battle.players[0].rotation += 0.1;
+                battle.do_action(0, Action::Shoot);
+                battle.step();
+            }
+            assert!((battle.players()[0].hit_points - 100.0).abs() < 1e-9);
+        }
     }
 
     #[test]
@@ -330,7 +387,7 @@ mod tests {
         battle.do_action(1, Action::UsePower);
         assert!(battle.is_using_power(1));
         assert!(!battle.is_using_power(0));
-        step(&mut battle, PowerType::StopBullets.duration());
+        step(&mut battle, PowerType::StopPlayers.duration());
         assert!(!battle.is_using_power(1));
     }
 
@@ -340,7 +397,8 @@ mod tests {
         battle.do_action(0, Action::UsePower);
         battle.do_action(1, Action::Shoot);
         battle.do_action(2, Action::Shoot);
-        assert_eq!(battle.bullets().len(), 0);
+        battle.step();
+        assert!(battle.players().iter().all(|player| !player.is_shooting()));
     }
 
     #[test]
@@ -348,7 +406,8 @@ mod tests {
         let mut battle = create_test_battle();
         battle.do_action(0, Action::UsePower);
         battle.do_action(0, Action::Shoot);
-        assert_eq!(battle.bullets().len(), 1);
+        battle.step();
+        assert!(battle.players()[0].is_shooting());
     }
 
     #[test]
@@ -383,13 +442,60 @@ mod tests {
     }
 
     #[test]
-    fn stop_bullets_stops_all_bullets() {
-        let mut battle = create_test_battle();
-        battle.do_action(0, Action::Shoot);
-        battle.do_action(1, Action::Shoot);
-        assert!(battle.bullets().iter().all(Bullet::is_moving));
+    fn a_shield_protects_against_lasers_for_5_seconds() {
+        let mut battle = Battle::new(&[AminoAcid::Alanine, AminoAcid::Tyrosine]);
+        put_in_crosshair(&mut battle, 1, 0);
         battle.do_action(1, Action::UsePower);
-        assert!(!battle.bullets().iter().any(Bullet::is_moving));
+        for _ in 0..300 {
+            assert!(battle.is_shielded(1));
+            assert!(!battle.is_shielded(0));
+            battle.do_action(0, Action::Shoot);
+            battle.step();
+        }
+        assert!((battle.players()[1].hit_points - 100.0).abs() < 1e-9);
+        assert!(!battle.is_shielded(1));
+        for _ in 0..90 {
+            battle.do_action(0, Action::Shoot);
+            battle.step();
+        }
+        // In each period of 90 frames, there is one complete shot
+        assert!((battle.players()[1].hit_points - (100.0 - 8.909)).abs() < 1e-9);
+    }
+
+    #[test]
+    fn a_player_can_move_sideways() {
+        let mut battle = Battle::new(&[AminoAcid::Lysine; 2]);
+        let before = battle.players()[0];
+        battle.do_action(0, Action::UsePower);
+        step(&mut battle, 30);
+        let after = battle.players()[0];
+        // The player points to the right, so it moves down
+        assert!((after.x - before.x).abs() < 1e-9);
+        assert!((after.y - before.y - 60.0).abs() < 1e-9);
+        assert_eq!((after.speed_x, after.speed_y), (0.0, 0.0));
+    }
+
+    #[test]
+    fn an_amino_acid_without_a_power_cannot_use_it() {
+        let mut battle = Battle::new(&[AminoAcid::Proline; 2]);
+        battle.do_action(0, Action::UsePower);
+        assert!(!battle.is_using_power(0));
+    }
+
+    #[test]
+    fn stop_players_stops_all_players() {
+        let mut battle = create_test_battle();
+        for index in 0..3 {
+            battle.do_action(index, Action::Accelerate);
+            battle.do_action(index, Action::TurnLeft);
+        }
+        battle.do_action(1, Action::UsePower);
+        for player in battle.players() {
+            assert_eq!(
+                (player.speed_x, player.speed_y, player.turn_speed),
+                (0.0, 0.0, 0.0)
+            );
+        }
     }
 
     #[test]

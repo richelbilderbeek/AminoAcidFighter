@@ -4,7 +4,9 @@ use amino_acid_fighter::GamePlugin;
 use amino_acid_fighter::amino_acid::AminoAcid;
 use amino_acid_fighter::app_state::{AppState, CanQuit};
 use amino_acid_fighter::battle::{Action, Battle, Outcome};
-use amino_acid_fighter::battle_screen::{BattleOutcome, BulletImage, CeaseFireText};
+use amino_acid_fighter::battle_screen::{
+    BattleOutcome, CeaseFireText, CrosshairImage, LaserImage, PropulsionImage, ShieldImage,
+};
 use amino_acid_fighter::controls::{KEY_LABELS, KEYS, get_key};
 use amino_acid_fighter::dna::Nucleotide;
 use amino_acid_fighter::drawing::player_color;
@@ -214,9 +216,16 @@ fn player_3_and_4_use_a_gamepad() {
     );
     press(&mut app, KeyCode::Space);
     press_button(&mut app, gamepad_3, GamepadButton::North);
-    press_button(&mut app, gamepad_4, GamepadButton::LeftTrigger);
     assert!(battle(&app).players()[2].speed_x > 0.0);
-    assert_eq!(battle(&app).bullets().len(), 1);
+    app.world_mut()
+        .write_message(RawGamepadEvent::Button(RawGamepadButtonChangedEvent::new(
+            gamepad_4,
+            GamepadButton::LeftTrigger,
+            1.0,
+        )));
+    app.update();
+    app.update();
+    assert!(battle(&app).players()[3].is_shooting());
 }
 
 #[test]
@@ -262,9 +271,8 @@ fn four_players_can_play_on_the_same_keyboard() {
         }
     }
     app.update();
-    assert_eq!(battle(&app).bullets().len(), 4);
-    assert_eq!(count::<BulletImage>(&mut app), 4);
-    assert!(battle(&app).players().iter().all(|p| p.speed_x > 0.0));
+    let players = battle(&app).players();
+    assert!(players.iter().all(|p| p.is_shooting() && p.speed_x > 0.0));
 }
 
 #[test]
@@ -278,17 +286,63 @@ fn the_keys_are_shown_when_choosing_the_amino_acids() {
     }
 }
 
+/// The players of which the lasers, or crosshairs, are visible
+fn visible<T: Component>(app: &mut App, get_index: fn(&T) -> usize) -> Vec<usize> {
+    let mut query = app.world_mut().query::<(&T, &Visibility)>();
+    let mut indices: Vec<_> = query
+        .iter(app.world())
+        .filter(|(_, visibility)| **visibility != Visibility::Hidden)
+        .map(|(image, _)| get_index(image))
+        .collect();
+    indices.sort_unstable();
+    indices.dedup();
+    indices
+}
+
 #[test]
-fn a_bullet_disappears_from_the_screen_after_10_seconds() {
+fn a_laser_is_shown_when_shooting() {
     let mut app = create_app();
     start_battle(&mut app);
+    app.update();
+    let get_laser = |laser: &LaserImage| laser.0;
+    let get_crosshair = |crosshair: &CrosshairImage| crosshair.0;
+    assert_eq!(visible(&mut app, get_laser), [0; 0]);
+    assert_eq!(visible(&mut app, get_crosshair), [0, 1]);
     press(&mut app, KeyCode::KeyX);
-    assert_eq!(count::<BulletImage>(&mut app), 1);
-    for _ in 0..600 {
+    assert_eq!(visible(&mut app, get_laser), [0]);
+    for _ in 0..30 {
         app.update();
     }
-    assert_eq!(battle(&app).bullets().len(), 0);
-    assert_eq!(count::<BulletImage>(&mut app), 0);
+    assert_eq!(visible(&mut app, get_laser), [0; 0]);
+    // In a cease fire, only the player that uses it has a crosshair
+    press(&mut app, KeyCode::KeyQ);
+    assert_eq!(visible(&mut app, get_crosshair), [0]);
+}
+
+#[test]
+fn the_propulsion_is_shown_when_accelerating() {
+    let mut app = create_app();
+    start_battle(&mut app);
+    let get_propulsion = |propulsion: &PropulsionImage| propulsion.0;
+    assert_eq!(visible(&mut app, get_propulsion), [0; 0]);
+    press(&mut app, KeyCode::KeyT);
+    assert_eq!(visible(&mut app, get_propulsion), [1]);
+}
+
+#[test]
+fn a_shield_is_shown() {
+    let mut app = create_app();
+    press(&mut app, KeyCode::Space);
+    // Player 1 goes to phenylalanine
+    for _ in 0..13 {
+        press(&mut app, KeyCode::KeyS);
+    }
+    assert_eq!(chosen(&app)[0], AminoAcid::Phenylalanine);
+    press(&mut app, KeyCode::Space);
+    let get_shield = |shield: &ShieldImage| shield.0;
+    assert_eq!(visible(&mut app, get_shield), [0; 0]);
+    press(&mut app, KeyCode::KeyQ);
+    assert_eq!(visible(&mut app, get_shield), [0]);
 }
 
 #[test]
@@ -336,17 +390,16 @@ fn a_battle_can_be_won_and_a_new_game_started() {
     start_battle(&mut app);
     // Player 1 shoots at the weak spot of player 2, that is almost dead
     let mut players = battle(&app).players().to_vec();
-    let bullet = players[0].create_bullet();
+    let (crosshair_x, crosshair_y) = players[0].crosshair();
     let (weak_spot_x, weak_spot_y) = players[1].weak_spot();
-    players[1].x += bullet.x + 20.0 * bullet.speed_x - weak_spot_x;
-    players[1].y += bullet.y + 20.0 * bullet.speed_y - weak_spot_y;
+    players[1].x += crosshair_x - weak_spot_x;
+    players[1].y += crosshair_y - weak_spot_y;
     players[1].hit_points = 0.01;
     app.insert_resource(Battle::with_players(players));
-    press(&mut app, KeyCode::KeyX);
+    app.update();
     assert_eq!(state(&app), AppState::Battle);
-    for _ in 0..30 {
-        app.update();
-    }
+    press(&mut app, KeyCode::KeyX);
+    app.update();
     assert_eq!(state(&app), AppState::Winner);
     assert_eq!(
         app.world().resource::<BattleOutcome>().0,
@@ -354,7 +407,7 @@ fn a_battle_can_be_won_and_a_new_game_started() {
     );
     app.update();
     assert!(has_text(&mut app, "Player 1 wins!"));
-    assert_eq!(count::<BulletImage>(&mut app), 0);
+    assert_eq!(count::<LaserImage>(&mut app), 0);
     // The keys of the players do not skip the winner screen
     for key in KEYS.into_iter().flatten() {
         press(&mut app, key);

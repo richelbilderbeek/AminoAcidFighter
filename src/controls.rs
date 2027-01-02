@@ -122,12 +122,16 @@ struct Hold {
 
 impl Hold {
     /// Let one frame pass. Returns if the action must be done.
-    /// A power is not repeated when holding its key
+    /// When holding its key, a laser shoots as soon as it is recharged
+    /// and a power is not repeated
     fn step(&mut self, action: Action) -> bool {
         let is_new = std::mem::take(&mut self.is_new);
         if is_new || !self.is_pressed {
             self.frames = 0;
             return is_new;
+        }
+        if action == Action::Shoot {
+            return true;
         }
         self.frames += 1;
         action != Action::UsePower
@@ -270,8 +274,18 @@ mod tests {
             is_pressed: true,
             frames: 0,
         };
-        let actions = (0..60).filter(|_| hold.step(Action::Shoot)).count();
+        let actions = (0..60).filter(|_| hold.step(Action::TurnLeft)).count();
         assert_eq!(actions, 16);
+    }
+
+    #[test]
+    fn a_held_key_shoots_each_frame() {
+        let mut hold = Hold {
+            is_new: true,
+            is_pressed: true,
+            frames: 0,
+        };
+        assert!((0..60).all(|_| hold.step(Action::Shoot)));
     }
 
     #[test]

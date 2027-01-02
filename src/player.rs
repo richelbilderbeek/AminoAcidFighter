@@ -1,7 +1,6 @@
 //! A player. See the section 'Players' of the requirements
 
 use crate::amino_acid::AminoAcid;
-use crate::bullet::{Bullet, START_SPEED};
 
 /// The hit points that a player starts with
 pub const START_HIT_POINTS: f64 = 100.0;
@@ -10,7 +9,7 @@ pub const START_HIT_POINTS: f64 = 100.0;
 /// is 1.09 Ångström long and is drawn with a length of 12.83 pixels
 const ANGSTROM: f64 = 12.83 / 1.09;
 
-/// The radius of the weak spot, which is the only place where a bullet hits a player,
+/// The radius of the weak spot, which is the only place where a laser hits a player,
 /// in pixels
 pub const WEAK_SPOT_RADIUS: f64 = ANGSTROM;
 
@@ -18,11 +17,19 @@ pub const WEAK_SPOT_RADIUS: f64 = ANGSTROM;
 /// in degrees
 pub const IMAGE_ROTATION: f64 = 30.0;
 
-/// The hit points lost per frame, for each bullet that hits
-const HIT_POINTS_LOST: f64 = 0.05;
-
 /// How much faster a player moves after accelerating once, in pixels per frame
 const ACCELERATION: f64 = 0.1;
+
+/// How fast a player moves sideways using its power, in pixels per frame
+const SIDEWAYS_SPEED: f64 = 3.0;
+
+/// The number of frames that the propulsion is shown after accelerating
+const PROPULSION_DURATION: u32 = 10;
+
+/// The nitrogen atom of the main NH2 group, from the center of the amino acid,
+/// when the image is upright, in pixels. This is the propulsion:
+/// a player accelerates in the opposite direction
+pub const PROPULSION_START: (f64, f64) = (-10.9, 6.2);
 
 /// Accelerating does nothing at this horizontal or vertical speed, in pixels per frame
 const MAX_SPEED: f64 = 6.0;
@@ -30,16 +37,16 @@ const MAX_SPEED: f64 = 6.0;
 /// How much faster a player spins after turning once, in degrees per frame
 const TURN_ACCELERATION: f64 = 0.1;
 
-/// The distance between the center of a player and the amino group from which it shoots,
-/// in pixels
-const SHOOTER_DISTANCE: f64 = 32.0;
+/// The hydrogen atom of the OH of the main COOH group, from the center of the amino acid,
+/// when the image is upright, in pixels. This is the same for all amino acids
+pub const LASER_START: (f64, f64) = (33.0, 6.2);
 
-/// The angle from the center of a player to its amino group, in degrees
-const SHOOTER_ANGLE: f64 = 30.0 + 10.7389;
+/// The direction from the oxygen to the hydrogen atom of that OH,
+/// when the image is upright, in degrees, clockwise
+pub const LASER_ANGLE: f64 = 28.4;
 
-/// The angle between the direction of the amino group and the direction of a bullet,
-/// in degrees
-const BULLET_ANGLE: f64 = 18.0;
+/// The number of frames that a shot of the laser lasts: half a second
+pub const SHOT_DURATION: u32 = 30;
 
 /// A player
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -58,6 +65,14 @@ pub struct Player {
     pub turn_speed: f64,
     /// The number of frames until the player can use its power (again)
     pub frames_until_power: u32,
+    /// The number of frames that the propulsion is still shown
+    pub propulsion_frames_left: u32,
+    /// Does the player want to fire its laser in the next frame?
+    pub wants_to_shoot: bool,
+    /// The number of frames that the current shot of the laser still lasts
+    pub shot_frames_left: u32,
+    /// The number of frames until the laser is recharged
+    pub recharge_frames_left: u32,
 }
 
 impl Player {
@@ -73,6 +88,10 @@ impl Player {
             rotation: 0.0,
             turn_speed: 0.0,
             frames_until_power: 0,
+            propulsion_frames_left: 0,
+            wants_to_shoot: false,
+            shot_frames_left: 0,
+            recharge_frames_left: 0,
         }
     }
 
@@ -81,7 +100,9 @@ impl Player {
         self.hit_points > 0.0
     }
 
+    /// The main NH2 group pushes the player forward
     pub fn accelerate(&mut self) {
+        self.propulsion_frames_left = PROPULSION_DURATION;
         let (sine, cosine) = self.rotation.to_radians().sin_cos();
         if self.speed_x < MAX_SPEED {
             self.speed_x += cosine * ACCELERATION;
@@ -105,8 +126,20 @@ impl Player {
         self.turn_speed += TURN_ACCELERATION;
     }
 
-    pub fn lose_hit_points(&mut self) {
-        self.hit_points -= HIT_POINTS_LOST;
+    /// Stand still
+    pub fn stop(&mut self) {
+        self.speed_x = 0.0;
+        self.speed_y = 0.0;
+        self.turn_speed = 0.0;
+        self.propulsion_frames_left = 0;
+    }
+
+    /// Move to the right of the direction the player points to, for one frame.
+    /// The side group is at the other side
+    pub fn move_sideways(&mut self, world_size: f64) {
+        let (sine, cosine) = (self.rotation + 90.0).to_radians().sin_cos();
+        self.x = (self.x + SIDEWAYS_SPEED * cosine).rem_euclid(world_size);
+        self.y = (self.y + SIDEWAYS_SPEED * sine).rem_euclid(world_size);
     }
 
     /// Move and turn for one frame, in a square world without borders
@@ -115,13 +148,11 @@ impl Player {
         self.y = (self.y + self.speed_y).rem_euclid(world_size);
         self.rotation += self.turn_speed;
         self.frames_until_power = self.frames_until_power.saturating_sub(1);
+        self.propulsion_frames_left = self.propulsion_frames_left.saturating_sub(1);
     }
 
-    /// The center of the weak spot: the alpha-hydrogen atom
-    #[must_use]
-    pub fn weak_spot(&self) -> (f64, f64) {
-        let (x, y) = self.amino_acid.image_layout().alpha_hydrogen_from_center();
-        let (x, y) = (f64::from(x), f64::from(y));
+    /// Convert a place from the center of the upright image to a place in the world
+    fn to_world(self, (x, y): (f64, f64)) -> (f64, f64) {
         let (sine, cosine) = (self.rotation + IMAGE_ROTATION).to_radians().sin_cos();
         (
             self.x + x * cosine - y * sine,
@@ -129,29 +160,64 @@ impl Player {
         )
     }
 
-    /// Is the bullet in the weak spot, in a square world without borders?
+    /// The center of the weak spot: the alpha-hydrogen atom
     #[must_use]
-    pub fn is_hit_by(&self, bullet: &Bullet, world_size: f64) -> bool {
+    pub fn weak_spot(&self) -> (f64, f64) {
+        let (x, y) = self.amino_acid.image_layout().alpha_hydrogen_from_center();
+        self.to_world((f64::from(x), f64::from(y)))
+    }
+
+    /// Is this crosshair in the weak spot, in a square world without borders?
+    #[must_use]
+    pub fn is_hit_by(&self, crosshair: (f64, f64), world_size: f64) -> bool {
         let (x, y) = self.weak_spot();
         let get_distance = |a: f64, b: f64| {
             let distance = (a - b).rem_euclid(world_size);
             distance.min(world_size - distance)
         };
-        get_distance(x, bullet.x).hypot(get_distance(y, bullet.y)) <= WEAK_SPOT_RADIUS
+        get_distance(x, crosshair.0).hypot(get_distance(y, crosshair.1)) <= WEAK_SPOT_RADIUS
     }
 
-    /// Create the bullet that this player shoots
+    /// Is the laser on?
     #[must_use]
-    pub fn create_bullet(&self) -> Bullet {
-        let shooter_angle = self.rotation + SHOOTER_ANGLE;
-        let (shooter_sine, shooter_cosine) = shooter_angle.to_radians().sin_cos();
-        let (sine, cosine) = (shooter_angle + BULLET_ANGLE).to_radians().sin_cos();
-        Bullet::new(
-            self.x + SHOOTER_DISTANCE * shooter_cosine,
-            self.y + SHOOTER_DISTANCE * shooter_sine,
-            START_SPEED * cosine,
-            START_SPEED * sine,
-        )
+    pub fn is_shooting(&self) -> bool {
+        self.shot_frames_left > 0
+    }
+
+    /// Let one frame pass for the laser. A shot continues when its key is released,
+    /// but is stopped when the player is not allowed to shoot anymore
+    pub fn step_laser(&mut self, is_allowed_to_shoot: bool) {
+        let wants_to_shoot = std::mem::take(&mut self.wants_to_shoot);
+        if self.is_shooting() {
+            self.shot_frames_left -= 1;
+            if !is_allowed_to_shoot {
+                self.shot_frames_left = 0;
+            }
+            if !self.is_shooting() {
+                self.recharge_frames_left = self.amino_acid.laser_recharge_duration();
+            }
+            return;
+        }
+        self.recharge_frames_left = self.recharge_frames_left.saturating_sub(1);
+        if wants_to_shoot && is_allowed_to_shoot && self.recharge_frames_left == 0 {
+            self.shot_frames_left = SHOT_DURATION;
+        }
+    }
+
+    /// Where the laser starts: the hydrogen atom of the OH of the main COOH group
+    #[must_use]
+    pub fn laser_start(&self) -> (f64, f64) {
+        self.to_world(LASER_START)
+    }
+
+    /// The crosshair at the end of the laser, which is the only place where it does damage.
+    /// This can be over an edge of the world
+    #[must_use]
+    pub fn crosshair(&self) -> (f64, f64) {
+        let (x, y) = LASER_START;
+        let (sine, cosine) = LASER_ANGLE.to_radians().sin_cos();
+        let length = self.amino_acid.laser_length();
+        self.to_world((x + length * cosine, y + length * sine))
     }
 }
 
@@ -178,6 +244,28 @@ mod tests {
         player.accelerate();
         assert!(player.speed_x.abs() < 1e-9);
         assert!((player.speed_y - 0.1).abs() < 1e-9);
+    }
+
+    #[test]
+    fn a_player_accelerates_away_from_its_main_nh2_group() {
+        let mut player = create_test_player();
+        player.rotation = 70.0;
+        player.accelerate();
+        let (x, y) = player.to_world(PROPULSION_START);
+        let push = (player.y - y).atan2(player.x - x).to_degrees();
+        let movement = player.speed_y.atan2(player.speed_x).to_degrees();
+        assert!((push - movement).abs() < 1.0);
+    }
+
+    #[test]
+    fn the_propulsion_is_shown_shortly_after_accelerating() {
+        let mut player = create_test_player();
+        player.accelerate();
+        assert!(player.propulsion_frames_left > 0);
+        for _ in 0..PROPULSION_DURATION {
+            player.step(600.0);
+        }
+        assert_eq!(player.propulsion_frames_left, 0);
     }
 
     #[test]
@@ -218,10 +306,10 @@ mod tests {
     }
 
     #[test]
-    fn a_bullet_hits_only_in_the_weak_spot() {
+    fn a_crosshair_hits_only_in_the_weak_spot() {
         let player = create_test_player();
         let (x, y) = player.weak_spot();
-        let is_hit = |x: f64, y: f64| player.is_hit_by(&Bullet::new(x, y, 0.0, 0.0), 600.0);
+        let is_hit = |x: f64, y: f64| player.is_hit_by((x, y), 600.0);
         assert!(is_hit(x, y));
         assert!(is_hit(x + WEAK_SPOT_RADIUS - 0.1, y));
         assert!(!is_hit(x + WEAK_SPOT_RADIUS + 0.1, y));
@@ -247,18 +335,59 @@ mod tests {
         let player = Player::new(AminoAcid::Alanine, 50.0, 599.0);
         let (x, y) = player.weak_spot();
         assert!(y > 600.0);
-        assert!(player.is_hit_by(&Bullet::new(x, y - 600.0, 0.0, 0.0), 600.0));
+        assert!(player.is_hit_by((x, y - 600.0), 600.0));
     }
 
     #[test]
-    fn a_bullet_starts_outside_of_the_weak_spot_and_moves_away_from_the_player() {
-        let player = create_test_player();
-        let mut bullet = player.create_bullet();
-        let get_distance = |bullet: &Bullet| (bullet.x - player.x).hypot(bullet.y - player.y);
-        let distance_before = get_distance(&bullet);
-        assert!(!player.is_hit_by(&bullet, 600.0));
-        assert!((bullet.speed_x.hypot(bullet.speed_y) - START_SPEED).abs() < 1e-9);
-        bullet.step(600.0);
-        assert!(get_distance(&bullet) > distance_before);
+    fn the_laser_has_the_length_of_the_amino_acid() {
+        for amino_acid in AminoAcid::ALL {
+            let player = Player::new(amino_acid, 50.0, 60.0);
+            let (start, end) = (player.laser_start(), player.crosshair());
+            let length = (end.0 - start.0).hypot(end.1 - start.1);
+            assert!((length - amino_acid.laser_length()).abs() < 1e-9);
+        }
+    }
+
+    #[test]
+    fn the_laser_turns_with_the_player() {
+        let mut player = create_test_player();
+        // Then the laser points to the right
+        player.rotation = -IMAGE_ROTATION - LASER_ANGLE;
+        let (start, end) = (player.laser_start(), player.crosshair());
+        assert!((start.1 - end.1).abs() < 1e-9);
+        assert!(start.0 > player.x);
+        assert!(end.0 > start.0);
+    }
+
+    #[test]
+    fn a_held_key_shoots_and_recharges() {
+        for amino_acid in [AminoAcid::Alanine, AminoAcid::Proline] {
+            let mut player = Player::new(amino_acid, 50.0, 60.0);
+            let period = SHOT_DURATION + amino_acid.laser_recharge_duration();
+            for frame in 0..3 * period {
+                player.wants_to_shoot = true;
+                player.step_laser(true);
+                assert_eq!(player.is_shooting(), frame % period < SHOT_DURATION);
+            }
+        }
+    }
+
+    #[test]
+    fn a_shot_stops_when_the_player_is_not_allowed_to_shoot() {
+        let mut player = create_test_player();
+        player.wants_to_shoot = true;
+        player.step_laser(true);
+        assert!(player.is_shooting());
+        player.step_laser(false);
+        assert!(!player.is_shooting());
+    }
+
+    #[test]
+    fn a_player_can_stop() {
+        let mut player = create_test_player();
+        player.accelerate();
+        player.turn_left();
+        player.stop();
+        assert_eq!(player, create_test_player());
     }
 }

@@ -1,13 +1,12 @@
 //! Amino Acid Fighter: a game in which amino acids do battle.
 //!
-//! The rules of the game are in [`amino_acid`], [`battle`], [`bullet`], [`player`]
+//! The rules of the game are in [`amino_acid`], [`battle`], [`player`]
 //! and [`power`]. The other modules show the game, using Bevy
 
 pub mod amino_acid;
 pub mod app_state;
 pub mod battle;
 pub mod battle_screen;
-pub mod bullet;
 pub mod controls;
 pub mod dna;
 pub mod drawing;

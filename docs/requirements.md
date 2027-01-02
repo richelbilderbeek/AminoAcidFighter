@@ -46,7 +46,7 @@ These requirements are not enforced yet, see R1.2.
 | ---- | ------------- | -------- | ------- |
 | R4.1 | The world is a square of 600 x 600 pixels | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/program_sfml.cpp#L18) |
 | R4.2 | The world has no borders: who leaves at one side, comes back at the opposite side | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/game_test.cpp#L168) |
-| R4.3 | A player or bullet at the edge of the world is shown at both sides | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/player_sfml.cpp#L46) |
+| R4.3 | A player at the edge of the world is shown at both sides, and so is its laser | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/player_sfml.cpp#L46) |
 
 ## 5. Players
 
@@ -63,18 +63,24 @@ These requirements are not enforced yet, see R1.2.
 | R5.9 | Each player has a weak spot, which is a circular area around the alpha-hydrogen atom. The area has a radius of 1 Ångström and is clearly indicated visually | Done | [1](screenshots/battle_1_0.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/player.rs) |
 | R5.10 | Glycine has two alpha-hydrogen atoms, of which only one is a weak spot | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/amino_acid.rs) |
 | R5.11 | The weak spot has no fill; it is only an outline | Done | [1](screenshots/battle_1_0.png) |
+| R5.12 | The main NH2 group acts as the propulsion of the amino acids | Done | [1](screenshots/battle_1_0.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/player.rs) |
+| R5.13 | The propulsion is shown as an orange flame at the main NH2 group when a player accelerates | Done | [1](screenshots/battle_1_0.png) |
 
-## 6. Bullets
+## 6. Laser
 
 | ID | Requirement | Status | Proof |
 | ---- | ------------- | -------- | ------- |
-| R6.1 | A player can shoot bullets. A bullet leaves from the amino group of the player | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/game_test.cpp#L73), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/player.cpp#L92) |
-| R6.2 | A bullet starts with a speed of 1.5 pixels per frame and slows down by 0.1% each frame | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/game_test.cpp#L112), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/bullet.cpp#L63) |
-| R6.3 | A bullet disappears after 600 frames, which is 10 seconds | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/bullet.h#L17), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/24) |
-| R6.4 | A bullet hits a player only when it is in the weak spot of that player. This includes the player that shot it | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/player.rs) |
-| R6.5 | A player loses 0.05 hit points for each bullet that hits it, for each frame | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/player.cpp#L145) |
-| R6.6 | A bullet that hits a player slows down by an extra 0.1% each frame | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/game.cpp#L199) |
-| R6.7 | Bullets are white, to ensure maximum visibility | Done | [1](screenshots/battle_1_0.png) |
+| R6.1 | The players damage each other using a laser | Done | [1](screenshots/battle_1_0.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/battle.rs) |
+| R6.2 | The laser is aligned with the OH atoms of the main COOH group | Done | [1](screenshots/battle_1_0.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/player.rs) |
+| R6.3 | The lower molecular mass an amino acid has, the further away the laser | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/amino_acid.rs) |
+| R6.4 | The higher molecular mass an amino acid has, the laser does more damage. Proline is the exception, see R6.6 | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/amino_acid.rs) |
+| R6.5 | The laser is indicated with a crosshair at the end. Only there does the laser do damage | Done | [1](screenshots/battle_1_0.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/battle.rs) |
+| R6.6 | Proline, due to its circular nature, has a laser that does 5x more damage and recharges 5x slower | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/amino_acid.rs) |
+| R6.7 | The length of the laser is 22,500 divided by the molecular mass, in pixels | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/amino_acid.rs) |
+| R6.8 | A shot lasts 30 frames, which is half a second. It does a damage of 0.1 times the molecular mass, in hit points, when the weak spot is in the crosshair for the complete shot | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/amino_acid.rs), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/player.rs) |
+| R6.9 | After a shot, the laser recharges for 60 frames, which is 1 second. For proline, this is 300 frames, which is 5 seconds | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/amino_acid.rs) |
+| R6.10 | The laser and its crosshair have the color of the player. The crosshair is always shown, so that a player can aim. It is dark when the laser recharges and absent when the player cannot shoot | Done | [1](screenshots/battle_1_0.png) |
+| R6.11 | The laser hits a player only when the crosshair is in the weak spot of that player. A player cannot hit itself | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/battle.rs) |
 
 ## 7. Powers
 
@@ -87,16 +93,19 @@ These requirements are not enforced yet, see R1.2.
 | R7.5 | A cease fire does not apply to the player that uses it | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/issues/28) |
 | R7.6 | After a cease fire has ended, the player can use it again after 600 frames, which is 10 seconds. A player can use the other powers again when these have ended | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/pull/32) |
 | R7.7 | A cease fire can be seen on the screen: it shows the text 'Cease fire!', in the color of the player that uses it, and the players that cannot shoot have a red circle around their weak spot instead of a yellow one | Done | [1](screenshots/cease_fire_1_0.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/28) |
-| R7.8 | Glycine has the power 'stop bullets': all bullets stop moving | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/power_type_test.cpp#L62) |
-| R7.9 | Arginine and serine have the power 'mix speeds': the horizontal and vertical speed of each player are swapped | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/power_type_test.cpp#L44), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/31) |
-| R7.10 | Asparagine has the power 'reverse speed': all players move in the opposite direction | To do | - |
+| R7.8 | Glycine has the power 'stop players': all players stand still at once, including glycine. It can be used again after 10 seconds | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/battle.rs) |
+| R7.9 | Serine has the power 'mix speeds': the horizontal and vertical speed of each player are swapped | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/battle.rs), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/31) |
+| R7.10 | Amino acids that have an NH2 group as a side group, their special power is to move sideways. These are arginine, asparagine, glutamine and lysine | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/amino_acid.rs), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/battle.rs) |
 | R7.11 | Aspartic acid has the power 'slowdown': all players stop moving | To do | - |
 | R7.12 | Cysteine has the power 'switch players': all players switch places | To do | - |
 | R7.13 | Glutamic acid has the power 'teleport': the player goes to the center of the world | To do | - |
-| R7.14 | Glutamine has the power 'kamikaze': all players lose hit points | To do | - |
+| R7.14 | Moving sideways takes 20 frames, in which the player moves 60 pixels to the right of the direction it points to, without changing its speed. It can be used again after 60 frames, which is 1 second | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/player.rs), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/battle.rs) |
 | R7.15 | Histidine has the power 'turbo boost': all players go faster | To do | - |
 | R7.16 | Isoleucine has the power 'health': the player gains hit points | To do | - |
-| R7.17 | Leucine, lysine, methionine, phenylalanine, proline, threonine, tryptophan, tyrosine and valine have the power 'shield': a temporary shield | To do | - |
+| R7.17 | Amino acids with a benzene ring in their side groups, have a shield effect. These are phenylalanine, tryptophan and tyrosine | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/amino_acid.rs), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/battle.rs) |
+| R7.18 | The shield is the power of these amino acids: for 300 frames, which is 5 seconds, lasers do no damage to the player. It can be used again after 600 frames, which is 10 seconds | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/battle.rs) |
+| R7.19 | A shield is shown as a hexagon around the player, like a benzene ring | Done | [1](screenshots/battle_1_0.png) |
+| R7.20 | Leucine, methionine, proline, threonine and valine have a power. It is not chosen yet which | To do | - |
 
 ## 8. Choose the number of players screen
 
@@ -134,14 +143,14 @@ These requirements are not enforced yet, see R1.2.
 
 | ID | Requirement | Status | Proof |
 | ---- | ------------- | -------- | ------- |
-| R10.1 | It shows the players and bullets | Done | [1](screenshots/cease_fire_1_0.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/20) |
+| R10.1 | It shows the players and their lasers | Done | [1](screenshots/cease_fire_1_0.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/20) |
 | R10.2 | Each player has a red life bar in its corner, of which the length shows its hit points | Done | [1](screenshots/cease_fire_1_0.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/4) |
 | R10.3 | The weak spot of each player that is alive is shown as a yellow circle | Done | [1](screenshots/cease_fire_1_0.png) |
 | R10.4 | Each player can accelerate, decelerate, turn left and turn right with its directional keys, see [the controls](#16-controls) | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/controls.rs) |
 | R10.5 | Each player can shoot with its key to shoot and use its power with its first action key, see [the controls](#16-controls) | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/controls.rs) |
 | R10.6 | Player 3 and 4 can also use a gamepad: `Y` to accelerate, `A` to decelerate, `X` to turn left, `B` to turn right, the left shoulder button to shoot and the right shoulder button to use their power | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/controls.rs) |
 | R10.7 | Multiple keys can be pressed at the same time | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/issues/7) |
-| R10.8 | Holding a key repeats its action, except for using a power | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/pull/32) |
+| R10.8 | Holding a key repeats its action, except for using a power. Holding the key to shoot, shoots again as soon as the laser is recharged | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/pull/32) |
 | R10.9 | The battle ends when at most one player is alive, after which [the winner screen](#11-winner-screen) is shown | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/game_sfml.cpp#L301) |
 | R10.10 | The Battle Screen has a completely black background | Done | [1](screenshots/battle_1_0.png) |
 
@@ -199,6 +208,7 @@ These requirements are not enforced yet, see R1.2.
 | R15.6 | The website has a page called 'Amino Acids'. This page shows the sprites of all amino acids, as well as their powers | Done | [1](amino_acids.md) |
 | R15.7 | The website has a theme that matches the game and uses in-game sprites | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/docs/stylesheets/theme.css) |
 | R15.8 | The website has a 'Misc' section that contains the less important pages | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/zensical.toml) |
+| R15.9 | At the website, the amino acids page displays the molecular mass, length of the laser (in pixels) and the damage of the laser per amino acid | Done | [1](amino_acids.md) |
 
 ## 16. Controls
 

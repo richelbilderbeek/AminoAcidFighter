@@ -1,25 +1,23 @@
 //! The powers of the amino acids. See the section 'Powers' of the requirements
 
 /// The powers.
-/// Only cease fire, mix speeds and stop bullets have an effect yet
+/// Only cease fire, mix speeds, move sideways, shield and stop players have an effect yet
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PowerType {
     /// No one can shoot, except the player that uses it
     CeaseFire,
     /// The player gains hit points
     Health,
-    /// All players lose hit points
-    Kamikaze,
     /// The horizontal and vertical speed of each player are swapped
     MixSpeeds,
-    /// All players move in the opposite direction
-    ReverseSpeed,
-    /// A temporary shield
+    /// The player moves sideways, without changing its speed
+    MoveSideways,
+    /// A temporary shield: lasers do no damage to the player
     Shield,
     /// All players stop moving
     Slowdown,
-    /// All bullets stop moving
-    StopBullets,
+    /// All players stand still at once, including the player that uses it
+    StopPlayers,
     /// All players switch places
     SwitchPlayers,
     /// The player goes to the center of the world
@@ -34,7 +32,9 @@ impl PowerType {
     pub fn duration(self) -> u32 {
         match self {
             // 5 seconds
-            Self::CeaseFire => 300,
+            Self::CeaseFire | Self::Shield => 300,
+            // A third of a second
+            Self::MoveSideways => 20,
             _ => 10,
         }
     }
@@ -43,12 +43,15 @@ impl PowerType {
     /// before the player can use its power again.
     ///
     /// Without this, a cease fire could be repeated forever
-    /// and only one player would be able to shoot
+    /// and only one player would be able to shoot.
+    /// Likewise, a player could be shielded forever, or no player be able to move
     #[must_use]
     pub fn recharge_duration(self) -> u32 {
         match self {
             // 10 seconds
-            Self::CeaseFire => 600,
+            Self::CeaseFire | Self::Shield | Self::StopPlayers => 600,
+            // 1 second
+            Self::MoveSideways => 60,
             _ => 0,
         }
     }

@@ -12,27 +12,39 @@ magenta for nitrogen and yellow for sulphur.
 You can choose an amino acid by its name or by one of its DNA triplets,
 see [the 'Play' page](play.md#menus).
 
-| Amino acid | Sprite | DNA triplets | Power | What it does | Works already? |
-| ---------- | ------ | ------------ | ----- | ------------ | -------------- |
-| Alanine | ![Alanine](sprites/alanine.png) | `GCA`, `GCC`, `GCG`, `GCT` | Cease fire | For 5 seconds, only this player can shoot | Yes |
-| Arginine | ![Arginine](sprites/arginine.png) | `AGA`, `AGG`, `CGA`, `CGC`, `CGG`, `CGT` | Mix speeds | The horizontal and vertical speed of each player are swapped | Yes |
-| Asparagine | ![Asparagine](sprites/asparagine.png) | `AAC`, `AAT` | Reverse speed | All players move in the opposite direction | Not yet |
-| Aspartic acid | ![Aspartic acid](sprites/aspartic_acid.png) | `GAC`, `GAT` | Slowdown | All players stop moving | Not yet |
-| Cysteine | ![Cysteine](sprites/cysteine.png) | `TGC`, `TGT` | Switch players | All players switch places | Not yet |
-| Glutamic acid | ![Glutamic acid](sprites/glutamic_acid.png) | `GAA`, `GAG` | Teleport | The player goes to the center of the world | Not yet |
-| Glutamine | ![Glutamine](sprites/glutamine.png) | `CAA`, `CAG` | Kamikaze | All players lose hit points | Not yet |
-| Glycine | ![Glycine](sprites/glycine.png) | `GGA`, `GGC`, `GGG`, `GGT` | Stop bullets | All bullets stop moving | Yes |
-| Histidine | ![Histidine](sprites/histidine.png) | `CAC`, `CAT` | Turbo boost | All players go faster | Not yet |
-| Isoleucine | ![Isoleucine](sprites/isoleucine.png) | `ATA`, `ATC`, `ATT` | Health | The player gains hit points | Not yet |
-| Leucine | ![Leucine](sprites/leucine.png) | `CTA`, `CTC`, `CTG`, `CTT`, `TTA`, `TTG` | Shield | A temporary shield | Not yet |
-| Lysine | ![Lysine](sprites/lysine.png) | `AAA`, `AAG` | Shield | A temporary shield | Not yet |
-| Methionine | ![Methionine](sprites/methionine.png) | `ATG` | Shield | A temporary shield | Not yet |
-| Phenylalanine | ![Phenylalanine](sprites/phenylalanine.png) | `TTC`, `TTT` | Shield | A temporary shield | Not yet |
-| Proline | ![Proline](sprites/proline.png) | `CCA`, `CCC`, `CCG`, `CCT` | Shield | A temporary shield | Not yet |
-| Serine | ![Serine](sprites/serine.png) | `AGC`, `AGT`, `TCA`, `TCC`, `TCG`, `TCT` | Mix speeds | The horizontal and vertical speed of each player are swapped | Yes |
-| Threonine | ![Threonine](sprites/threonine.png) | `ACA`, `ACC`, `ACG`, `ACT` | Shield | A temporary shield | Not yet |
-| Tryptophan | ![Tryptophan](sprites/tryptophan.png) | `TGG` | Shield | A temporary shield | Not yet |
-| Tyrosine | ![Tyrosine](sprites/tyrosine.png) | `TAC`, `TAT` | Shield | A temporary shield | Not yet |
-| Valine | ![Valine](sprites/valine.png) | `GTA`, `GTC`, `GTG`, `GTT` | Shield | A temporary shield | Not yet |
+The lighter an amino acid, the longer its laser.
+The heavier an amino acid, the more damage its laser does.
+The damage is for a weak spot that is in the crosshair for the complete shot.
+Proline is special, due to its circular nature:
+its laser does 5 times more damage and recharges 5 times slower.
+
+Amino acids with a benzene ring in their side group have a shield:
+phenylalanine, tryptophan and tyrosine.
+
+Amino acids with an NH2 group in their side group can move sideways:
+arginine, asparagine, glutamine and lysine.
+
+| Amino acid | Sprite | DNA triplets | Molecular mass (g/mol) | Laser length (pixels) | Laser damage (hit points per shot) | Power | What it does | Works already? |
+| ---------- | ------ | ------------ | --- | --- | --- | ----- | ------------ | -------------- |
+| Alanine | ![Alanine](sprites/alanine.png) | `GCA`, `GCC`, `GCG`, `GCT` | 89.09 | 253 | 8.9 | Cease fire | For 5 seconds, only this player can shoot | Yes |
+| Arginine | ![Arginine](sprites/arginine.png) | `AGA`, `AGG`, `CGA`, `CGC`, `CGG`, `CGT` | 174.20 | 129 | 17.4 | Move sideways | This player moves sideways by 60 pixels | Yes |
+| Asparagine | ![Asparagine](sprites/asparagine.png) | `AAC`, `AAT` | 132.12 | 170 | 13.2 | Move sideways | This player moves sideways by 60 pixels | Yes |
+| Aspartic acid | ![Aspartic acid](sprites/aspartic_acid.png) | `GAC`, `GAT` | 133.10 | 169 | 13.3 | Slowdown | All players stop moving | Not yet |
+| Cysteine | ![Cysteine](sprites/cysteine.png) | `TGC`, `TGT` | 121.16 | 186 | 12.1 | Switch players | All players switch places | Not yet |
+| Glutamic acid | ![Glutamic acid](sprites/glutamic_acid.png) | `GAA`, `GAG` | 147.13 | 153 | 14.7 | Teleport | The player goes to the center of the world | Not yet |
+| Glutamine | ![Glutamine](sprites/glutamine.png) | `CAA`, `CAG` | 146.15 | 154 | 14.6 | Move sideways | This player moves sideways by 60 pixels | Yes |
+| Glycine | ![Glycine](sprites/glycine.png) | `GGA`, `GGC`, `GGG`, `GGT` | 75.07 | 300 | 7.5 | Stop players | All players stand still at once | Yes |
+| Histidine | ![Histidine](sprites/histidine.png) | `CAC`, `CAT` | 155.16 | 145 | 15.5 | Turbo boost | All players go faster | Not yet |
+| Isoleucine | ![Isoleucine](sprites/isoleucine.png) | `ATA`, `ATC`, `ATT` | 131.17 | 172 | 13.1 | Health | The player gains hit points | Not yet |
+| Leucine | ![Leucine](sprites/leucine.png) | `CTA`, `CTC`, `CTG`, `CTT`, `TTA`, `TTG` | 131.17 | 172 | 13.1 | None yet | - | - |
+| Lysine | ![Lysine](sprites/lysine.png) | `AAA`, `AAG` | 146.19 | 154 | 14.6 | Move sideways | This player moves sideways by 60 pixels | Yes |
+| Methionine | ![Methionine](sprites/methionine.png) | `ATG` | 149.21 | 151 | 14.9 | None yet | - | - |
+| Phenylalanine | ![Phenylalanine](sprites/phenylalanine.png) | `TTC`, `TTT` | 165.19 | 136 | 16.5 | Shield | For 5 seconds, lasers do no damage to this player | Yes |
+| Proline | ![Proline](sprites/proline.png) | `CCA`, `CCC`, `CCG`, `CCT` | 115.13 | 195 | 57.6 | None yet | - | - |
+| Serine | ![Serine](sprites/serine.png) | `AGC`, `AGT`, `TCA`, `TCC`, `TCG`, `TCT` | 105.09 | 214 | 10.5 | Mix speeds | The horizontal and vertical speed of each player are swapped | Yes |
+| Threonine | ![Threonine](sprites/threonine.png) | `ACA`, `ACC`, `ACG`, `ACT` | 119.12 | 189 | 11.9 | None yet | - | - |
+| Tryptophan | ![Tryptophan](sprites/tryptophan.png) | `TGG` | 204.23 | 110 | 20.4 | Shield | For 5 seconds, lasers do no damage to this player | Yes |
+| Tyrosine | ![Tyrosine](sprites/tyrosine.png) | `TAC`, `TAT` | 181.19 | 124 | 18.1 | Shield | For 5 seconds, lasers do no damage to this player | Yes |
+| Valine | ![Valine](sprites/valine.png) | `GTA`, `GTC`, `GTG`, `GTT` | 117.15 | 192 | 11.7 | None yet | - | - |
 
 <!-- markdownlint-enable MD013 -->

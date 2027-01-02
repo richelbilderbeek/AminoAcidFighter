@@ -1,15 +1,33 @@
 //! The screen that shows the battle, and the one that shows the winner
 
 use crate::app_state::AppState;
-use crate::battle::{Battle, Outcome, WORLD_SIZE};
+use crate::battle::{Battle, FRAMES_PER_SECOND, Outcome, WORLD_SIZE};
 use crate::drawing::{
     GameFont, create_amino_acid_image, create_text, player_color, to_image_rotation, to_translation,
 };
-use crate::player::WEAK_SPOT_RADIUS;
+use crate::player::{LASER_ANGLE, LASER_START, PROPULSION_START, WEAK_SPOT_RADIUS};
 use bevy::prelude::*;
 
-/// The width and height of a bullet on the screen, in pixels
-const BULLET_SIZE: f64 = 96.0 * 0.12 * 70.0 / 96.0;
+/// The width and height of a crosshair, in pixels
+const CROSSHAIR_SIZE: f32 = 22.0;
+
+/// How visible the crosshair is when the laser recharges, from 0 (not) to 1 (fully)
+const RECHARGING_ALPHA: f32 = 0.35;
+
+/// The distance between the center of a player and its flame, in pixels
+const FLAME_START: f32 = 16.0;
+
+/// The length of a flame, in pixels
+const FLAME_LENGTH: f32 = 26.0;
+
+/// The width of a flame, in pixels
+const FLAME_WIDTH: f32 = 12.0;
+
+/// The radius of a shield, in pixels
+const SHIELD_RADIUS: f32 = 52.0;
+
+/// The width of a laser, in pixels
+const LASER_WIDTH: f32 = 3.0;
 
 /// The thickness of the edge of a weak spot, in pixels
 const CIRCLE_THICKNESS: f32 = 2.0;
@@ -24,13 +42,15 @@ const LIFE_BAR_HEIGHT: f32 = 10.0;
 const LIFE_BAR_POSITIONS: [(f64, f64); 4] =
     [(10.0, 10.0), (490.0, 10.0), (10.0, 580.0), (490.0, 580.0)];
 
-/// The world has no borders: a player at an edge is also shown at the opposite edge.
-/// For this, each player is shown four times, of which most are outside of the screen
+/// The world has no borders: a player at an edge is also shown at the opposite edge,
+/// and so is its laser. For this, each player is also shown in the eight worlds around
+/// this one, of which most are outside of the screen
 #[derive(Component)]
 pub struct PlayerImage {
     player_index: usize,
-    is_copy_in_x: bool,
-    is_copy_in_y: bool,
+    /// The place of the copy, in world sizes
+    world_x: i8,
+    world_y: i8,
 }
 
 /// The circle that shows the weak spot of a player
@@ -40,8 +60,22 @@ struct WeakSpotImage(usize);
 #[derive(Component)]
 struct LifeBar(usize);
 
+/// The laser of a player, that is only visible when it shoots
 #[derive(Component)]
-pub struct BulletImage;
+pub struct LaserImage(pub usize);
+
+/// The crosshair of a player, that is visible when it can shoot.
+/// When the laser recharges, it is dark
+#[derive(Component)]
+pub struct CrosshairImage(pub usize);
+
+/// The flame at the main NH2 group of a player, that is visible when it accelerates
+#[derive(Component)]
+pub struct PropulsionImage(pub usize);
+
+/// The shield of a player: a hexagon, as its benzene ring
+#[derive(Component)]
+pub struct ShieldImage(pub usize);
 
 /// The text shown during a cease fire
 #[derive(Component)]
@@ -58,6 +92,45 @@ struct WeakSpotMaterials {
 #[derive(Resource)]
 pub struct BattleOutcome(pub Outcome);
 
+/// The shapes around a player, which are the same for all players
+struct Shapes {
+    weak_spot: Handle<Mesh>,
+    shield: Handle<Mesh>,
+    shield_material: Handle<ColorMaterial>,
+    flame: Handle<Mesh>,
+    flame_material: Handle<ColorMaterial>,
+}
+
+fn create_shapes(meshes: &mut Assets<Mesh>, materials: &mut Assets<ColorMaterial>) -> Shapes {
+    let weak_spot = meshes.add(Annulus::new(
+        WEAK_SPOT_RADIUS as f32,
+        WEAK_SPOT_RADIUS as f32 + CIRCLE_THICKNESS,
+    ));
+    let shield = meshes.add(
+        Annulus::new(SHIELD_RADIUS, SHIELD_RADIUS + CIRCLE_THICKNESS)
+            .mesh()
+            .resolution(6),
+    );
+    // From the center of the amino acid, the flame points away behind the NH2 group
+    let flame_direction =
+        Vec2::new(PROPULSION_START.0 as f32, -PROPULSION_START.1 as f32).normalize();
+    let flame_side = flame_direction.perp();
+    let flame = meshes.add(Triangle2d::new(
+        flame_direction * FLAME_START + flame_side * FLAME_WIDTH / 2.0,
+        flame_direction * FLAME_START - flame_side * FLAME_WIDTH / 2.0,
+        flame_direction * (FLAME_START + FLAME_LENGTH),
+    ));
+    let flame_material = materials.add(Color::srgb(1.0, 0.5, 0.0));
+    let shield_material = materials.add(Color::srgb(0.0, 1.0, 1.0));
+    Shapes {
+        weak_spot,
+        shield,
+        shield_material,
+        flame,
+        flame_material,
+    }
+}
+
 fn spawn_battle_screen(
     mut commands: Commands,
     battle: Res<Battle>,
@@ -67,10 +140,7 @@ fn spawn_battle_screen(
     mut materials: ResMut<Assets<ColorMaterial>>,
 ) {
     let on_exit = DespawnOnExit(AppState::Battle);
-    let circle = meshes.add(Annulus::new(
-        WEAK_SPOT_RADIUS as f32,
-        WEAK_SPOT_RADIUS as f32 + CIRCLE_THICKNESS,
-    ));
+    let shapes = create_shapes(&mut meshes, &mut materials);
     let weak_spot_materials = WeakSpotMaterials {
         can_shoot: materials.add(Color::srgb(1.0, 1.0, 0.0)),
         cannot_shoot: materials.add(Color::srgb(1.0, 0.0, 0.0)),
@@ -80,25 +150,66 @@ fn spawn_battle_screen(
             .amino_acid
             .image_layout()
             .alpha_hydrogen_from_center();
-        for (is_copy_in_x, is_copy_in_y) in
-            [(false, false), (true, false), (false, true), (true, true)]
-        {
+        let laser_rotation = Quat::from_rotation_z(-LASER_ANGLE.to_radians() as f32);
+        let laser_length = player.amino_acid.laser_length() as f32;
+        let laser_start = Vec3::new(LASER_START.0 as f32, -LASER_START.1 as f32, 0.0);
+        let to_laser = |distance: f32, z: f32| {
+            Transform::from_translation(
+                laser_start + laser_rotation * (Vec3::X * distance) + Vec3::Z * z,
+            )
+            .with_rotation(laser_rotation)
+        };
+        for (world_x, world_y) in (-1..=1).flat_map(|x| (-1..=1).map(move |y| (x, y))) {
             commands
                 .spawn((
                     on_exit.clone(),
                     PlayerImage {
                         player_index,
-                        is_copy_in_x,
-                        is_copy_in_y,
+                        world_x,
+                        world_y,
                     },
                     create_amino_acid_image(player.amino_acid, &asset_server),
                 ))
                 // The weak spot is drawn on top of the player, and turns with it
                 .with_child((
                     WeakSpotImage(player_index),
-                    Mesh2d(circle.clone()),
+                    Mesh2d(shapes.weak_spot.clone()),
                     MeshMaterial2d(weak_spot_materials.can_shoot.clone()),
                     Transform::from_xyz(x, -y, 0.5),
+                ))
+                .with_child((
+                    PropulsionImage(player_index),
+                    Mesh2d(shapes.flame.clone()),
+                    MeshMaterial2d(shapes.flame_material.clone()),
+                    Transform::from_xyz(0.0, 0.0, -0.5),
+                    Visibility::Hidden,
+                ))
+                .with_child((
+                    ShieldImage(player_index),
+                    Mesh2d(shapes.shield.clone()),
+                    MeshMaterial2d(shapes.shield_material.clone()),
+                    Transform::from_xyz(0.0, 0.0, 0.5),
+                    Visibility::Hidden,
+                ))
+                // The laser and its crosshair turn with the player too
+                .with_child((
+                    LaserImage(player_index),
+                    Sprite::from_color(
+                        player_color(player_index),
+                        Vec2::new(laser_length, LASER_WIDTH),
+                    ),
+                    to_laser(laser_length / 2.0, 10.0),
+                    Visibility::Hidden,
+                ))
+                .with_child((
+                    CrosshairImage(player_index),
+                    Sprite {
+                        image: asset_server.load("crosshair.png"),
+                        color: player_color(player_index),
+                        custom_size: Some(Vec2::splat(CROSSHAIR_SIZE)),
+                        ..default()
+                    },
+                    to_laser(laser_length, 11.0),
                 ));
         }
         let (x, y) = LIFE_BAR_POSITIONS[player_index];
@@ -133,39 +244,18 @@ pub fn step_battle(
     }
 }
 
-/// The place of the copy of something, at the other side of the world
-fn get_copy(coordinate: f64) -> f64 {
-    if coordinate < WORLD_SIZE / 2.0 {
-        coordinate + WORLD_SIZE
-    } else {
-        coordinate - WORLD_SIZE
-    }
-}
-
 fn draw_players(
     battle: Res<Battle>,
     mut images: Query<(&PlayerImage, &mut Transform, &mut Visibility)>,
 ) {
     for (image, mut transform, mut visibility) in &mut images {
         let player = &battle.players()[image.player_index];
-        let x = if image.is_copy_in_x {
-            get_copy(player.x)
-        } else {
-            player.x
-        };
-        let y = if image.is_copy_in_y {
-            get_copy(player.y)
-        } else {
-            player.y
-        };
+        let x = player.x + f64::from(image.world_x) * WORLD_SIZE;
+        let y = player.y + f64::from(image.world_y) * WORLD_SIZE;
         // A later player is drawn on top of an earlier one
         transform.translation = to_translation(x, y, 5.0 + image.player_index as f32);
         transform.rotation = to_image_rotation(player.rotation);
-        visibility.set_if_neq(if player.is_alive() {
-            Visibility::Inherited
-        } else {
-            Visibility::Hidden
-        });
+        visibility.set_if_neq(to_visibility(player.is_alive()));
     }
 }
 
@@ -194,46 +284,46 @@ fn draw_life_bars(battle: Res<Battle>, mut life_bars: Query<(&LifeBar, &mut Spri
     }
 }
 
-/// Where to draw something small: at an edge of the world, also at the opposite edge
-fn get_places(coordinate: f64) -> impl Iterator<Item = f64> + Clone {
-    let half = BULLET_SIZE / 2.0;
-    let is_at_edge = coordinate < half || coordinate > WORLD_SIZE - half;
-    std::iter::once(coordinate).chain(is_at_edge.then(|| get_copy(coordinate)))
+/// Something is visible together with what it belongs to, or not at all
+fn to_visibility(is_visible: bool) -> Visibility {
+    if is_visible {
+        Visibility::Inherited
+    } else {
+        Visibility::Hidden
+    }
 }
 
-/// Draw the bullets, using the images that are there already
-fn draw_bullets(
-    mut commands: Commands,
+/// Show the lasers of the players that shoot,
+/// and the crosshairs of all players that can do so
+fn draw_lasers(
     battle: Res<Battle>,
-    asset_server: Res<AssetServer>,
-    mut images: Query<(Entity, &mut Transform), With<BulletImage>>,
+    mut lasers: Query<(&LaserImage, &mut Visibility), Without<CrosshairImage>>,
+    mut crosshairs: Query<(&CrosshairImage, &mut Visibility, &mut Sprite), Without<LaserImage>>,
 ) {
-    let mut places = battle.bullets().iter().flat_map(|bullet| {
-        let ys = get_places(bullet.y);
-        get_places(bullet.x).flat_map(move |x| {
-            ys.clone()
-                .map(move |y| to_translation(x, y, 3.0))
-                .collect::<Vec<_>>()
-        })
-    });
-    for (entity, mut transform) in &mut images {
-        if let Some(place) = places.next() {
-            transform.translation = place;
-        } else {
-            commands.entity(entity).despawn();
-        }
+    for (laser, mut visibility) in &mut lasers {
+        visibility.set_if_neq(to_visibility(battle.players()[laser.0].is_shooting()));
     }
-    for place in places {
-        commands.spawn((
-            DespawnOnExit(AppState::Battle),
-            BulletImage,
-            Sprite {
-                image: asset_server.load("bullet.png"),
-                custom_size: Some(Vec2::splat(BULLET_SIZE as f32)),
-                ..default()
-            },
-            Transform::from_translation(place),
-        ));
+    for (crosshair, mut visibility, mut sprite) in &mut crosshairs {
+        visibility.set_if_neq(to_visibility(battle.can_shoot(crosshair.0)));
+        let is_recharging = battle.players()[crosshair.0].recharge_frames_left > 0;
+        let alpha = if is_recharging { RECHARGING_ALPHA } else { 1.0 };
+        sprite.color = player_color(crosshair.0).with_alpha(alpha);
+    }
+}
+
+fn draw_propulsions(
+    battle: Res<Battle>,
+    mut propulsions: Query<(&PropulsionImage, &mut Visibility)>,
+) {
+    for (propulsion, mut visibility) in &mut propulsions {
+        let is_visible = battle.players()[propulsion.0].propulsion_frames_left > 0;
+        visibility.set_if_neq(to_visibility(is_visible));
+    }
+}
+
+fn draw_shields(battle: Res<Battle>, mut shields: Query<(&ShieldImage, &mut Visibility)>) {
+    for (shield, mut visibility) in &mut shields {
+        visibility.set_if_neq(to_visibility(battle.is_shielded(shield.0)));
     }
 }
 
@@ -289,7 +379,7 @@ pub struct BattleScreenPlugin;
 
 impl Plugin for BattleScreenPlugin {
     fn build(&self, app: &mut App) {
-        app.insert_resource(Time::<Fixed>::from_hz(60.0))
+        app.insert_resource(Time::<Fixed>::from_hz(FRAMES_PER_SECOND))
             .add_systems(OnEnter(AppState::Battle), spawn_battle_screen)
             .add_systems(OnEnter(AppState::Winner), spawn_winner_screen)
             .add_systems(FixedUpdate, step_battle.run_if(in_state(AppState::Battle)))
@@ -300,7 +390,9 @@ impl Plugin for BattleScreenPlugin {
                         draw_players,
                         draw_weak_spots,
                         draw_life_bars,
-                        draw_bullets,
+                        draw_lasers,
+                        draw_propulsions,
+                        draw_shields,
                         draw_cease_fire,
                     )
                         .run_if(in_state(AppState::Battle)),
@@ -313,13 +405,6 @@ impl Plugin for BattleScreenPlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn something_at_an_edge_is_also_shown_at_the_opposite_edge() {
-        assert_eq!(get_places(300.0).collect::<Vec<_>>(), [300.0]);
-        assert_eq!(get_places(1.0).collect::<Vec<_>>(), [1.0, 601.0]);
-        assert_eq!(get_places(599.0).collect::<Vec<_>>(), [599.0, -1.0]);
-    }
 
     #[test]
     fn the_winner_screen_tells_who_won() {

@@ -22,7 +22,6 @@ SCREENSHOTS = pathlib.Path("browser_screenshots")
 BLACK = (0, 0, 0)
 MAGENTA = (255, 0, 255)
 RED = (255, 0, 0)
-WHITE = (255, 255, 255)
 YELLOW = (255, 255, 0)
 
 # The colors that each screen must have, with the minimum number of pixels
@@ -31,10 +30,10 @@ EXPECTED_COLORS = {
     "1_number_of_players": {BLACK: 300_000, MAGENTA: 1000},
     # A black background, 'Player 1' in magenta and 'Player 2' in yellow
     "2_amino_acids": {BLACK: 250_000, MAGENTA: 500, YELLOW: 500},
-    # A black background and two life bars of 100 x 10 pixels
-    "3_battle": {BLACK: 300_000, RED: 1900},
-    # The text 'Cease fire!' in magenta, a red circle around player 2 and white bullets
-    "4_cease_fire": {BLACK: 300_000, RED: 2050, MAGENTA: 200, WHITE: 60},
+    # A black background, two life bars of 100 x 10 pixels and two crosshairs
+    "3_battle": {BLACK: 300_000, RED: 1900, MAGENTA: 50, YELLOW: 50},
+    # The text 'Cease fire!' in magenta and a red circle around player 2
+    "4_cease_fire": {BLACK: 300_000, RED: 2050, MAGENTA: 200},
     "5_first_screen_again": {BLACK: 300_000, MAGENTA: 1000},
 }
 

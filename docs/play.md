@@ -22,7 +22,7 @@ These have the same function for each player:
 | ---- | ------ | ----- |
 | ☼ Use power | ↑ Accelerate | Action key, does nothing yet |
 | ← Turn left | ↓ Decelerate | → Turn right |
-| Action key, does nothing yet | ● Shoot | Action key, does nothing yet |
+| Action key, does nothing yet | ┼ Shoot the laser | Action key, does nothing yet |
 
 The controls cannot be changed yet.
 
@@ -90,17 +90,31 @@ the keys to choose an amino acid change that letter.
 ## Battle
 
 The last player alive wins.
-A bullet only does damage in the weak spot of a player:
+
+Your main NH2 group is your propulsion: you accelerate away from it.
+
+You damage the other players with your laser.
+It only does damage in the crosshair at its end,
+and only in the weak spot of a player:
 the yellow circle around one of its atoms, the alpha-hydrogen.
-Watch out: your own bullets hurt you too.
+
+A shot lasts half a second, after which the laser recharges for 1 second.
+Meanwhile, your crosshair is dark.
+Hold the key to shoot again as soon as possible.
+
+Each amino acid has a laser of a different length and damage,
+see [the 'Amino Acids' page](amino_acids.md).
 
 ## Powers
 
 | Amino acid | Power |
 | ---------- | ----- |
-| Alanine | Cease fire: for 5 seconds, only you can shoot. You can use it again 10 seconds after it ended |
-| Arginine and serine | Mix speeds: the horizontal and vertical speed of each player are swapped |
-| Glycine | Stop bullets: all bullets stop moving |
+| Alanine | Cease fire: for 5 seconds, only you can shoot |
+| Arginine, asparagine, glutamine and lysine | Move sideways: you quickly move 60 pixels to your right |
+| Serine | Mix speeds: the horizontal and vertical speed of each player are swapped |
+| Glycine | Stop players: all players stand still at once, including you |
+| Phenylalanine, tryptophan and tyrosine | Shield: for 5 seconds, lasers do no damage to you |
 
-The powers of the other amino acids have no effect yet,
-see [the 'Amino Acids' page](amino_acids.md).
+You can use a cease fire, stop players and shield again after 10 seconds,
+and move sideways again after 1 second.
+The other amino acids have no working power yet.

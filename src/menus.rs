@@ -226,7 +226,7 @@ fn get_symbol(action: Action) -> &'static str {
         Action::Decelerate => "\u{2193}",
         Action::TurnLeft => "\u{2190}",
         Action::TurnRight => "\u{2192}",
-        Action::Shoot => "\u{25cf}",
+        Action::Shoot => "\u{253c}",
         Action::UsePower => "\u{263c}",
     }
 }
@@ -279,7 +279,7 @@ fn spawn_key_icons(commands: &mut Commands, player_index: usize, font: &GameFont
         }
     }
     let legend = format!(
-        "{}{} Move\n{} Shoot\n{} Power",
+        "{}{} Move\n{} Laser\n{} Power",
         get_symbol(Action::Accelerate),
         get_symbol(Action::TurnRight),
         get_symbol(Action::Shoot),

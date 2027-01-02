@@ -54,22 +54,22 @@
   background: url("../sprites/alanine.png") center / contain no-repeat;
 }
 
-/* The items of a list are bullets */
+/* The items of a list are crosshairs */
 .md-typeset ul:not([hidden]) > li::marker {
   content: "";
 }
 
 .md-typeset article ul > li,
 article.md-typeset ul > li {
-  background: url("../sprites/bullet.png") 0 0.5em / 0.5em no-repeat;
+  background: url("../sprites/crosshair.png") 0 0.35em / 0.85em no-repeat;
   list-style: none;
   margin-left: 0;
-  padding-left: 1.1em;
+  padding-left: 1.3em;
 }
 
-/* The page that is open is indicated with a bullet */
+/* The page that is open is indicated with a crosshair */
 .md-nav__link--active {
-  background: url("../sprites/bullet.png") right center / 0.5em no-repeat;
+  background: url("../sprites/crosshair.png") right center / 1em no-repeat;
 }
 
 /* As in a battle, there are players in the corners. These are behind the text */

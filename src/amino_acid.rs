@@ -112,30 +112,78 @@ impl AminoAcid {
         format!("amino_acids/{file_name}.png")
     }
 
-    /// The power
+    /// The power. Some amino acids have none yet.
+    /// Those with a benzene ring in their side group have a shield
     #[must_use]
-    pub fn power(self) -> PowerType {
+    pub fn power(self) -> Option<PowerType> {
         match self {
-            Self::Alanine => PowerType::CeaseFire,
-            Self::Arginine | Self::Serine => PowerType::MixSpeeds,
-            Self::Asparagine => PowerType::ReverseSpeed,
-            Self::AsparticAcid => PowerType::Slowdown,
-            Self::Cysteine => PowerType::SwitchPlayers,
-            Self::GlutamicAcid => PowerType::Teleport,
-            Self::Glutamine => PowerType::Kamikaze,
-            Self::Glycine => PowerType::StopBullets,
-            Self::Histidine => PowerType::TurboBoost,
-            Self::Isoleucine => PowerType::Health,
-            Self::Leucine
-            | Self::Lysine
-            | Self::Methionine
-            | Self::Phenylalanine
-            | Self::Proline
-            | Self::Threonine
-            | Self::Tryptophan
-            | Self::Tyrosine
-            | Self::Valine => PowerType::Shield,
+            Self::Alanine => Some(PowerType::CeaseFire),
+            // These have an NH2 group in their side group
+            Self::Arginine | Self::Asparagine | Self::Glutamine | Self::Lysine => {
+                Some(PowerType::MoveSideways)
+            }
+            Self::Serine => Some(PowerType::MixSpeeds),
+            Self::AsparticAcid => Some(PowerType::Slowdown),
+            Self::Cysteine => Some(PowerType::SwitchPlayers),
+            Self::GlutamicAcid => Some(PowerType::Teleport),
+            Self::Glycine => Some(PowerType::StopPlayers),
+            Self::Histidine => Some(PowerType::TurboBoost),
+            Self::Isoleucine => Some(PowerType::Health),
+            Self::Phenylalanine | Self::Tryptophan | Self::Tyrosine => Some(PowerType::Shield),
+            Self::Leucine | Self::Methionine | Self::Proline | Self::Threonine | Self::Valine => {
+                None
+            }
         }
+    }
+
+    /// The molecular mass, in gram per mole
+    #[must_use]
+    pub fn molecular_mass(self) -> f64 {
+        match self {
+            Self::Alanine => 89.09,
+            Self::Arginine => 174.20,
+            Self::Asparagine => 132.12,
+            Self::AsparticAcid => 133.10,
+            Self::Cysteine => 121.16,
+            Self::GlutamicAcid => 147.13,
+            Self::Glutamine => 146.15,
+            Self::Glycine => 75.07,
+            Self::Histidine => 155.16,
+            Self::Isoleucine | Self::Leucine => 131.17,
+            Self::Lysine => 146.19,
+            Self::Methionine => 149.21,
+            Self::Phenylalanine => 165.19,
+            Self::Proline => 115.13,
+            Self::Serine => 105.09,
+            Self::Threonine => 119.12,
+            Self::Tryptophan => 204.23,
+            Self::Tyrosine => 181.19,
+            Self::Valine => 117.15,
+        }
+    }
+
+    /// The distance between the start of the laser and its crosshair, in pixels.
+    /// The lighter the amino acid, the further away
+    #[must_use]
+    pub fn laser_length(self) -> f64 {
+        22_500.0 / self.molecular_mass()
+    }
+
+    /// The hit points that a player loses when it is in the crosshair for a complete shot.
+    /// The heavier the amino acid, the more damage.
+    /// Proline does 5 times more damage, due to its circular nature
+    #[must_use]
+    pub fn laser_damage(self) -> f64 {
+        let factor = if self == Self::Proline { 5.0 } else { 1.0 };
+        0.1 * self.molecular_mass() * factor
+    }
+
+    /// The number of frames between two shots of the laser.
+    /// Proline recharges 5 times slower, due to its circular nature
+    #[must_use]
+    pub fn laser_recharge_duration(self) -> u32 {
+        // 5 seconds and 1 second
+        if self == Self::Proline { 300 } else { 60 }
     }
 
     /// The previous amino acid in the alphabet. The first one has none, so it stays the same
@@ -234,11 +282,54 @@ mod tests {
     }
 
     #[test]
-    fn the_theme_of_the_website_uses_the_bullet_of_the_game() {
+    fn the_theme_of_the_website_uses_the_crosshair_of_the_game() {
         assert_eq!(
-            std::fs::read("docs/sprites/bullet.png").unwrap(),
-            std::fs::read("assets/bullet.png").unwrap()
+            std::fs::read("docs/sprites/crosshair.png").unwrap(),
+            std::fs::read("assets/crosshair.png").unwrap()
         );
+    }
+
+    #[test]
+    fn a_heavier_amino_acid_has_a_shorter_laser_that_does_more_damage() {
+        for light in AminoAcid::ALL {
+            for heavy in AminoAcid::ALL {
+                if light.molecular_mass() < heavy.molecular_mass() {
+                    assert!(light.laser_length() > heavy.laser_length());
+                    // Proline is special
+                    if light != AminoAcid::Proline {
+                        assert!(light.laser_damage() < heavy.laser_damage());
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn proline_does_5_times_more_damage_and_recharges_5_times_slower() {
+        let proline = AminoAcid::Proline;
+        assert!((proline.laser_damage() - 0.5 * proline.molecular_mass()).abs() < 1e-9);
+        assert_eq!(
+            proline.laser_recharge_duration(),
+            5 * AminoAcid::Alanine.laser_recharge_duration()
+        );
+    }
+
+    #[test]
+    fn the_website_shows_the_mass_and_laser_of_each_amino_acid() {
+        let page = std::fs::read_to_string("docs/amino_acids.md").unwrap();
+        for amino_acid in AminoAcid::ALL {
+            let row = page
+                .lines()
+                .find(|line| line.starts_with(&format!("| {} |", amino_acid.name())))
+                .unwrap();
+            let expected = format!(
+                "| {:.2} | {:.0} | {:.1} |",
+                amino_acid.molecular_mass(),
+                amino_acid.laser_length(),
+                amino_acid.laser_damage()
+            );
+            assert!(row.contains(&expected), "{expected} is absent");
+        }
     }
 
     #[test]
@@ -259,26 +350,26 @@ mod tests {
     #[test]
     fn each_amino_acid_has_its_power() {
         let expected_powers = [
-            PowerType::CeaseFire,
-            PowerType::MixSpeeds,
-            PowerType::ReverseSpeed,
-            PowerType::Slowdown,
-            PowerType::SwitchPlayers,
-            PowerType::Teleport,
-            PowerType::Kamikaze,
-            PowerType::StopBullets,
-            PowerType::TurboBoost,
-            PowerType::Health,
-            PowerType::Shield,
-            PowerType::Shield,
-            PowerType::Shield,
-            PowerType::Shield,
-            PowerType::Shield,
-            PowerType::MixSpeeds,
-            PowerType::Shield,
-            PowerType::Shield,
-            PowerType::Shield,
-            PowerType::Shield,
+            Some(PowerType::CeaseFire),
+            Some(PowerType::MoveSideways),
+            Some(PowerType::MoveSideways),
+            Some(PowerType::Slowdown),
+            Some(PowerType::SwitchPlayers),
+            Some(PowerType::Teleport),
+            Some(PowerType::MoveSideways),
+            Some(PowerType::StopPlayers),
+            Some(PowerType::TurboBoost),
+            Some(PowerType::Health),
+            None,
+            Some(PowerType::MoveSideways),
+            None,
+            Some(PowerType::Shield),
+            None,
+            Some(PowerType::MixSpeeds),
+            None,
+            Some(PowerType::Shield),
+            Some(PowerType::Shield),
+            None,
         ];
         assert_eq!(AminoAcid::ALL.map(AminoAcid::power), expected_powers);
     }
