@@ -6,10 +6,15 @@ Usage, from the root of the repository:
     python3 scripts/color_sprites.py
 
 This uses the original images, as stored in the history of the repository.
-It checks that each sprite has the atoms of the real molecule
+It checks that each sprite has the atoms of the real molecule.
+
+The hidden fighters have no original image: GABA and pyrrolysine are drawn,
+selenocysteine is a cysteine with a selenium instead of a sulphur atom
 """
 
 import io
+import itertools
+import math
 import pathlib
 import subprocess
 
@@ -28,6 +33,7 @@ ATOM_COLORS = {
     "C": (0, 0, 0),
     "N": (255, 0, 255),
     "S": (255, 255, 0),
+    "Se": (255, 140, 0),
 }
 
 # The colors of the edges of the atoms in the original images.
@@ -67,6 +73,54 @@ FORMULAS = {
     "tryptophan": (11, 12, 2, 2, 0),
     "tyrosine": (9, 11, 1, 3, 0),
     "valine": (5, 11, 1, 2, 0),
+}
+
+
+# The sizes in a drawn image, in pixels in the game
+SCALE = 0.12 * 70 / 97  # Pixels in the game per pixel in the image
+ATOM_RADIUS = 4.1
+BOND_WIDTH = 1.8
+HYDROGEN_BOND = 12.8
+
+# The atoms of the drawn amino acids, without most of the hydrogen atoms: the element,
+# its place from the alpha-carbon (positive y is down), the index of its neighbor
+# and the directions of its hydrogen atoms, in degrees, clockwise from the right.
+# The COOH group is at the same place as in the other amino acids
+GABA = [
+    ("C", 0, 0, None, [-50, -130]),
+    ("C", 10.7, 6.2, 0, []),
+    ("O", 21.6, 0, 1, [28.4]),
+    ("O", 11, 18.6, 1, []),
+    ("C", -10.9, 6.2, 0, [60, 240]),
+    ("C", -21.8, 12.4, 4, [60, 240]),
+    ("N", -32.7, 18.6, 5, [90, 210]),
+]
+PYRROLYSINE = [
+    ("C", 0, 0, None, [90]),
+    ("C", 10.7, 6.2, 0, []),
+    ("O", 21.6, 0, 1, [28.4]),
+    ("O", 11, 18.6, 1, []),
+    ("N", -10.9, 6.2, 0, [90, 210]),
+    ("C", 0, -12.6, 0, [0, 180]),
+    ("C", 0, -25.2, 5, [0, 180]),
+    ("C", 0, -37.8, 6, [0, 180]),
+    ("C", 0, -50.4, 7, [0, 180]),
+    ("N", 0, -63, 8, [180]),
+    ("C", 0, -75.6, 9, []),
+    ("O", 11.4, -70.3, 10, []),
+    # The ring
+    ("C", 0, -88.2, 10, [17]),
+    ("N", 10.2, -95.6, 12, []),
+    ("C", 6.3, -107.6, 13, [-54]),
+    ("C", -6.3, -107.6, 14, [-86, -166]),
+    ("C", -10.2, -95.6, 15, [115]),
+    ("C", -22.6, -93.4, 16, [100, 170, 250]),
+]
+# The molecules, with the indices of the two atoms that close the ring, if there is one,
+# and the number of C, H, N, O and S atoms
+DRAWN = {
+    "gaba": (GABA, [], (4, 9, 1, 2, 0)),
+    "pyrrolysine": (PYRROLYSINE, [(12, 16)], (12, 21, 3, 3, 0)),
 }
 
 
@@ -116,15 +170,8 @@ def paint(pixels, color, cover):
     pixels[..., 3:] = new_cover * 255
 
 
-def color_sprite(name):
-    """Create the sprite of an amino acid"""
-    pixels = read_original(name)
-    atoms = find_atoms(pixels)
-    elements = [element for element, *_ in atoms]
-    found = tuple(elements.count(element) for element in "CHNOS")
-    assert found == FORMULAS[name], f"{name} has {found}, not {FORMULAS[name]}"
-    # What is not covered by an atom, is a bond
-    pixels[..., :3] = BOND_COLOR
+def paint_atoms(pixels, atoms):
+    """Paint the atoms as balls"""
     ys, xs = np.indices(pixels.shape[:2])
     for element, x, y, radius in atoms:
         distance = np.hypot(xs - x, ys - y)
@@ -134,15 +181,76 @@ def color_sprite(name):
         # A small highlight at the top-left, to look like a ball
         from_highlight = np.hypot(xs - x + radius * 0.3, ys - y + radius * 0.3)
         paint(pixels, (255, 255, 255), 0.6 * (1 - from_highlight / (radius * 0.35)))
+
+
+def check_formula(name, atoms, formula):
+    """Check that the atoms are those of the real molecule"""
+    elements = [element for element, *_ in atoms]
+    found = tuple(elements.count(element) for element in "CHNOS")
+    assert found == formula, f"{name} has {found}, not {formula}"
+
+
+def to_sprite(pixels):
+    """Convert the pixels to a sprite"""
     image = Image.fromarray(pixels.round().astype(np.uint8))
     size = (round(image.width / 3), round(image.height / 3))
     return image.resize(size, Image.Resampling.LANCZOS)
 
 
+def color_sprite(name, replace=None):
+    """Create a sprite from an original image, where elements can be replaced"""
+    pixels = read_original(name)
+    atoms = find_atoms(pixels)
+    check_formula(name, atoms, FORMULAS[name])
+    atoms = [((replace or {}).get(atom[0], atom[0]), *atom[1:]) for atom in atoms]
+    # What is not covered by an atom, is a bond
+    pixels[..., :3] = BOND_COLOR
+    paint_atoms(pixels, atoms)
+    return to_sprite(pixels)
+
+
+def draw_sprite(name):
+    """Create a sprite without an original image"""
+    molecule, ring_bonds, formula = DRAWN[name]
+    atoms = [(element, x, y) for element, x, y, *_ in molecule]
+    bonds = [(index, atom[3]) for index, atom in enumerate(molecule) if index > 0]
+    bonds += ring_bonds
+    for index, (_, x, y, _, angles) in enumerate(molecule):
+        for angle in map(math.radians, angles):
+            bonds.append((index, len(atoms)))
+            to_x = x + HYDROGEN_BOND * math.cos(angle)
+            to_y = y + HYDROGEN_BOND * math.sin(angle)
+            atoms.append(("H", to_x, to_y))
+    check_formula(name, atoms, formula)
+    for a, b in itertools.combinations(atoms, 2):
+        assert math.dist(a[1:], b[1:]) > 2 * ATOM_RADIUS, f"{a} and {b} overlap"
+    # From pixels in the game to pixels in the image
+    left, top = (min(atom[i] for atom in atoms) - ATOM_RADIUS - 0.5 for i in (1, 2))
+    right, bottom = (max(atom[i] for atom in atoms) + ATOM_RADIUS + 0.5 for i in (1, 2))
+    places = [((x - left) / SCALE, (y - top) / SCALE) for _, x, y in atoms]
+    size = (math.ceil((bottom - top) / SCALE), math.ceil((right - left) / SCALE))
+    pixels = np.zeros((*size, 4))
+    ys, xs = np.indices(size)
+    for a, b in bonds:
+        (x1, y1), (x2, y2) = places[a], places[b]
+        length = math.dist(places[a], places[b])
+        along = ((xs - x1) * (x2 - x1) + (ys - y1) * (y2 - y1)) / length**2
+        along = np.clip(along, 0, 1)
+        distance = np.hypot(xs - x1 - along * (x2 - x1), ys - y1 - along * (y2 - y1))
+        paint(pixels, BOND_COLOR, BOND_WIDTH / 2 / SCALE - distance)
+    radius = ATOM_RADIUS / SCALE
+    paint_atoms(pixels, [(a[0], *place, radius) for a, place in zip(atoms, places)])
+    center = tuple(round(value) for value in places[0])
+    print(f"{name}: width {size[1]}, height {size[0]}, center {center}")
+    return to_sprite(pixels)
+
+
 def main():
     """Create the sprites of all amino acids"""
-    for name in FORMULAS:
-        sprite = color_sprite(name)
+    sprites = {name: color_sprite(name) for name in FORMULAS}
+    sprites["selenocysteine"] = color_sprite("cysteine", {"S": "Se"})
+    sprites.update({name: draw_sprite(name) for name in DRAWN})
+    for name, sprite in sprites.items():
         for folder in FOLDERS:
             sprite.save(folder / f"{name}.png", optimize=True)
         print(f"{name}: OK")

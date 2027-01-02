@@ -1,6 +1,6 @@
 //! A player. See the section 'Players' of the requirements
 
-use crate::amino_acid::AminoAcid;
+use crate::amino_acid::{AminoAcid, Laser};
 
 /// The hit points that a player starts with
 pub const START_HIT_POINTS: f64 = 100.0;
@@ -26,27 +26,25 @@ const SIDEWAYS_SPEED: f64 = 3.0;
 /// The number of frames that the propulsion is shown after accelerating
 const PROPULSION_DURATION: u32 = 10;
 
-/// The nitrogen atom of the main NH2 group, from the center of the amino acid,
-/// when the image is upright, in pixels. This is the propulsion:
-/// a player accelerates in the opposite direction
-pub const PROPULSION_START: (f64, f64) = (-10.9, 6.2);
-
 /// Accelerating does nothing at this horizontal or vertical speed, in pixels per frame
 const MAX_SPEED: f64 = 6.0;
 
 /// How much faster a player spins after turning once, in degrees per frame
 const TURN_ACCELERATION: f64 = 0.1;
 
-/// The hydrogen atom of the OH of the main COOH group, from the center of the amino acid,
-/// when the image is upright, in pixels. This is the same for all amino acids
-pub const LASER_START: (f64, f64) = (33.0, 6.2);
-
-/// The direction from the oxygen to the hydrogen atom of that OH,
-/// when the image is upright, in degrees, clockwise
-pub const LASER_ANGLE: f64 = 28.4;
+/// A player that turns on its sulphur swing, turns at least this fast,
+/// in degrees per frame
+const MIN_SWING_SPEED: f64 = 3.0;
 
 /// The number of frames that a shot of the laser lasts: half a second
 pub const SHOT_DURATION: u32 = 30;
+
+/// Where a laser is in the world
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct LaserLine {
+    pub start: (f64, f64),
+    pub crosshair: (f64, f64),
+}
 
 /// A player
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -73,6 +71,8 @@ pub struct Player {
     pub shot_frames_left: u32,
     /// The number of frames until the laser is recharged
     pub recharge_frames_left: u32,
+    /// The place of the sulphur atom that the player swings around, if it does so
+    pub swing_pivot: Option<(f64, f64)>,
 }
 
 impl Player {
@@ -92,6 +92,7 @@ impl Player {
             wants_to_shoot: false,
             shot_frames_left: 0,
             recharge_frames_left: 0,
+            swing_pivot: None,
         }
     }
 
@@ -144,11 +145,62 @@ impl Player {
 
     /// Move and turn for one frame, in a square world without borders
     pub fn step(&mut self, world_size: f64) {
-        self.x = (self.x + self.speed_x).rem_euclid(world_size);
-        self.y = (self.y + self.speed_y).rem_euclid(world_size);
+        if self.swing_pivot.is_some() {
+            // The sulphur atom cannot move, so that accelerating changes the swing
+            self.turn_speed += self.to_swing_speed();
+            (self.speed_x, self.speed_y) = (0.0, 0.0);
+        }
+        self.x += self.speed_x;
+        self.y += self.speed_y;
         self.rotation += self.turn_speed;
+        if let Some((pivot_x, pivot_y)) = self.swing_pivot {
+            let (x, y) = self.swing_lever();
+            (self.x, self.y) = (pivot_x + x, pivot_y + y);
+        }
+        self.x = self.x.rem_euclid(world_size);
+        self.y = self.y.rem_euclid(world_size);
         self.frames_until_power = self.frames_until_power.saturating_sub(1);
         self.propulsion_frames_left = self.propulsion_frames_left.saturating_sub(1);
+    }
+
+    /// From the sulphur atom to the center of the player.
+    /// This is zero for an amino acid without a sulphur atom
+    fn swing_lever(&self) -> (f64, f64) {
+        let sulphur = self.amino_acid.sulphur().unwrap_or_default();
+        let (x, y) = self.to_world(sulphur);
+        (self.x - x, self.y - y)
+    }
+
+    /// How fast the player would turn around its sulphur atom with its current speed,
+    /// in degrees per frame, clockwise
+    fn to_swing_speed(self) -> f64 {
+        let (x, y) = self.swing_lever();
+        let swing_speed = (x * self.speed_y - y * self.speed_x) / (x * x + y * y);
+        swing_speed.to_degrees()
+    }
+
+    /// Turn the sulphur swing on or off.
+    ///
+    /// When turned on, the sulphur atom stays at its place and the player pivots around it.
+    /// The player swings as fast as it moved or turned, whichever is faster.
+    /// When turned off, the player flies away with the speed it had in the swing
+    pub fn toggle_swing(&mut self) {
+        let (x, y) = self.swing_lever();
+        if self.swing_pivot.take().is_some() {
+            let swing_speed = self.turn_speed.to_radians();
+            let speed = swing_speed.abs() * x.hypot(y);
+            let factor = swing_speed * (MAX_SPEED / speed.max(MAX_SPEED));
+            (self.speed_x, self.speed_y) = (-y * factor, x * factor);
+        } else {
+            self.swing_pivot = Some((self.x - x, self.y - y));
+            let swing_speed = self.to_swing_speed();
+            if swing_speed.abs() > self.turn_speed.abs() {
+                self.turn_speed = swing_speed;
+            }
+            let speed = self.turn_speed.abs().max(MIN_SWING_SPEED);
+            self.turn_speed = speed.copysign(self.turn_speed);
+            (self.speed_x, self.speed_y) = (0.0, 0.0);
+        }
     }
 
     /// Convert a place from the center of the upright image to a place in the world
@@ -204,26 +256,27 @@ impl Player {
         }
     }
 
-    /// Where the laser starts: the hydrogen atom of the OH of the main COOH group
+    /// Where each laser starts and where it has its crosshair.
+    /// The crosshair is the only place where a laser does damage.
+    /// These can be over an edge of the world
     #[must_use]
-    pub fn laser_start(&self) -> (f64, f64) {
-        self.to_world(LASER_START)
-    }
-
-    /// The crosshair at the end of the laser, which is the only place where it does damage.
-    /// This can be over an edge of the world
-    #[must_use]
-    pub fn crosshair(&self) -> (f64, f64) {
-        let (x, y) = LASER_START;
-        let (sine, cosine) = LASER_ANGLE.to_radians().sin_cos();
+    pub fn lasers(&self) -> Vec<LaserLine> {
         let length = self.amino_acid.laser_length();
-        self.to_world((x + length * cosine, y + length * sine))
+        let to_line = |Laser { start, angle }| {
+            let (sine, cosine) = angle.to_radians().sin_cos();
+            LaserLine {
+                start: self.to_world(start),
+                crosshair: self.to_world((start.0 + length * cosine, start.1 + length * sine)),
+            }
+        };
+        self.amino_acid.lasers().into_iter().map(to_line).collect()
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::amino_acid::MAIN_LASER;
 
     fn create_test_player() -> Player {
         Player::new(AminoAcid::Alanine, 50.0, 60.0)
@@ -248,13 +301,15 @@ mod tests {
 
     #[test]
     fn a_player_accelerates_away_from_its_main_nh2_group() {
-        let mut player = create_test_player();
-        player.rotation = 70.0;
-        player.accelerate();
-        let (x, y) = player.to_world(PROPULSION_START);
-        let push = (player.y - y).atan2(player.x - x).to_degrees();
-        let movement = player.speed_y.atan2(player.speed_x).to_degrees();
-        assert!((push - movement).abs() < 1.0);
+        for amino_acid in [AminoAcid::Alanine, AminoAcid::Gaba] {
+            let mut player = Player::new(amino_acid, 50.0, 60.0);
+            player.rotation = 70.0;
+            player.accelerate();
+            let (x, y) = player.to_world(player.amino_acid.propulsion_start());
+            let push = (player.y - y).atan2(player.x - x).to_degrees();
+            let movement = player.speed_y.atan2(player.speed_x).to_degrees();
+            assert!((push - movement).abs() < 1.0);
+        }
     }
 
     #[test]
@@ -342,9 +397,10 @@ mod tests {
     fn the_laser_has_the_length_of_the_amino_acid() {
         for amino_acid in AminoAcid::ALL {
             let player = Player::new(amino_acid, 50.0, 60.0);
-            let (start, end) = (player.laser_start(), player.crosshair());
-            let length = (end.0 - start.0).hypot(end.1 - start.1);
-            assert!((length - amino_acid.laser_length()).abs() < 1e-9);
+            for LaserLine { start, crosshair } in player.lasers() {
+                let length = (crosshair.0 - start.0).hypot(crosshair.1 - start.1);
+                assert!((length - amino_acid.laser_length()).abs() < 1e-9);
+            }
         }
     }
 
@@ -352,11 +408,11 @@ mod tests {
     fn the_laser_turns_with_the_player() {
         let mut player = create_test_player();
         // Then the laser points to the right
-        player.rotation = -IMAGE_ROTATION - LASER_ANGLE;
-        let (start, end) = (player.laser_start(), player.crosshair());
-        assert!((start.1 - end.1).abs() < 1e-9);
+        player.rotation = -IMAGE_ROTATION - MAIN_LASER.angle;
+        let LaserLine { start, crosshair } = player.lasers()[0];
+        assert!((start.1 - crosshair.1).abs() < 1e-9);
         assert!(start.0 > player.x);
-        assert!(end.0 > start.0);
+        assert!(crosshair.0 > start.0);
     }
 
     #[test]
@@ -380,6 +436,69 @@ mod tests {
         assert!(player.is_shooting());
         player.step_laser(false);
         assert!(!player.is_shooting());
+    }
+
+    fn get_sulphur(player: &Player) -> (f64, f64) {
+        player.to_world(player.amino_acid.sulphur().unwrap())
+    }
+
+    #[test]
+    fn a_player_pivots_around_its_sulphur_atom() {
+        for amino_acid in [AminoAcid::Cysteine, AminoAcid::Methionine] {
+            let mut player = Player::new(amino_acid, 300.0, 300.0);
+            let before = get_sulphur(&player);
+            player.toggle_swing();
+            // A player that stands still starts to swing too
+            for _ in 0..60 {
+                player.step(600.0);
+                let after = get_sulphur(&player);
+                assert!((after.0 - before.0).hypot(after.1 - before.1) < 1e-9);
+            }
+            // Halfway the circle, the player is at the other side of the sulphur atom
+            assert!((player.rotation - 180.0).abs() < 1e-9);
+            assert!((player.x - (2.0 * before.0 - 300.0)).abs() < 1e-9);
+            assert!((player.y - (2.0 * before.1 - 300.0)).abs() < 1e-9);
+        }
+    }
+
+    #[test]
+    fn a_fast_player_swings_fast_and_flies_away_as_fast() {
+        let mut player = Player::new(AminoAcid::Cysteine, 300.0, 300.0);
+        // At this rotation, the sulphur atom is straight above the center
+        player.rotation = -IMAGE_ROTATION;
+        player.speed_x = -4.0;
+        player.toggle_swing();
+        assert!(player.turn_speed > MIN_SWING_SPEED);
+        player.step(600.0);
+        assert!(player.speed_x.abs() < 1e-9);
+        player.toggle_swing();
+        assert!((player.speed_x.hypot(player.speed_y) - 4.0).abs() < 1e-9);
+        // It continues in the direction of the swing
+        assert!(player.speed_x < 0.0);
+        assert!(player.speed_y < 0.0);
+    }
+
+    #[test]
+    fn a_player_flies_away_with_at_most_the_maximum_speed() {
+        let mut player = Player::new(AminoAcid::Methionine, 300.0, 300.0);
+        player.turn_speed = -90.0;
+        player.toggle_swing();
+        player.step(600.0);
+        player.toggle_swing();
+        assert!((player.speed_x.hypot(player.speed_y) - MAX_SPEED).abs() < 1e-9);
+    }
+
+    #[test]
+    fn accelerating_changes_the_swing() {
+        let mut player = Player::new(AminoAcid::Cysteine, 300.0, 300.0);
+        player.toggle_swing();
+        player.decelerate();
+        player.step(600.0);
+        assert!(player.turn_speed > MIN_SWING_SPEED);
+        player.accelerate();
+        player.accelerate();
+        player.step(600.0);
+        assert!(player.turn_speed < MIN_SWING_SPEED);
     }
 
     #[test]

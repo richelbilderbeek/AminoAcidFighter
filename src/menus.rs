@@ -36,6 +36,10 @@ const IMAGE_POSITIONS: [(f64, f64); 4] =
 /// This lays the long ones on their side, so that they fit
 const IMAGE_ROTATION_IN_MENU: f64 = 60.0;
 
+/// An amino acid that is longer than this from its center, in pixels,
+/// is made smaller, so that it fits. This is only so for pyrrolysine
+const MAX_IMAGE_HEIGHT: f32 = 90.0;
+
 /// The top-left of the icons of the keys
 const KEY_ICON_POSITIONS: [(f64, f64); 4] =
     [(10.0, 188.0), (350.0, 188.0), (10.0, 340.0), (350.0, 340.0)];
@@ -390,7 +394,7 @@ fn spawn_amino_acids_screen(
         commands.spawn((
             on_exit.clone(),
             AminoAcidImage(index),
-            create_amino_acid_image(player.amino_acid, &asset_server),
+            create_amino_acid_image(player.amino_acid, MAX_IMAGE_HEIGHT, &asset_server),
             Transform::from_translation(to_translation(image_x, image_y, 5.0))
                 .with_rotation(to_image_rotation(IMAGE_ROTATION_IN_MENU)),
         ));
@@ -445,7 +449,7 @@ fn do_menu_action(amino_acid: &mut AminoAcid, chooser: &mut Chooser, action: Men
         }
     } else {
         chooser.triplet = chooser.triplet.change(chooser.field - 1, change_nucleotide);
-        *amino_acid = chooser.triplet.amino_acid().unwrap_or(before);
+        *amino_acid = chooser.triplet.amino_acid();
     }
 }
 
@@ -471,9 +475,11 @@ fn choose_amino_acids(
                 text.0 = amino_acid.name().to_string();
             }
             for (entity, _) in images.iter().filter(|(_, image)| image.0 == index) {
-                commands
-                    .entity(entity)
-                    .insert(create_amino_acid_image(*amino_acid, &asset_server));
+                commands.entity(entity).insert(create_amino_acid_image(
+                    *amino_acid,
+                    MAX_IMAGE_HEIGHT,
+                    &asset_server,
+                ));
             }
         }
     }

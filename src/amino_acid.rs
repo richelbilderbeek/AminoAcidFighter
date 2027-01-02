@@ -1,8 +1,8 @@
-//! The 20 amino acids. See the section 'Amino acids' of the requirements
+//! The 20 amino acids and the 3 hidden fighters. See the section 'Amino acids' of the requirements
 
 use crate::power::PowerType;
 
-/// The amino acids, in alphabetical order
+/// The amino acids, in alphabetical order, followed by the hidden fighters
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AminoAcid {
     Alanine,
@@ -25,6 +25,9 @@ pub enum AminoAcid {
     Tryptophan,
     Tyrosine,
     Valine,
+    Gaba,
+    Pyrrolysine,
+    Selenocysteine,
 }
 
 /// How to draw the image of an amino acid
@@ -35,11 +38,28 @@ pub struct ImageLayout {
     /// The place in the original image around which the amino acid turns, in pixels
     pub center: (f32, f32),
     /// The place of the alpha-hydrogen in the original image, in pixels.
-    /// Glycine has two of these, of which this is the left one
+    /// Glycine and GABA have two of these, of which this is the left one
     pub alpha_hydrogen: (f32, f32),
     /// The scale at which the original image is shown
     pub scale: f32,
 }
+
+/// Where a laser is on an amino acid, when the image is upright
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Laser {
+    /// The hydrogen atom of the OH of a COOH group,
+    /// from the center of the amino acid, in pixels. Positive y is down
+    pub start: (f64, f64),
+    /// The direction from the oxygen to the hydrogen atom of that OH,
+    /// in degrees, clockwise
+    pub angle: f64,
+}
+
+/// The laser at the main COOH group, which is the same for all amino acids
+pub const MAIN_LASER: Laser = Laser {
+    start: (33.0, 6.2),
+    angle: 28.4,
+};
 
 impl ImageLayout {
     /// The place of the alpha-hydrogen, from the center of the amino acid,
@@ -54,8 +74,8 @@ impl ImageLayout {
 }
 
 impl AminoAcid {
-    /// All amino acids, in alphabetical order
-    pub const ALL: [Self; 20] = [
+    /// All amino acids, in alphabetical order, followed by the hidden fighters
+    pub const ALL: [Self; 23] = [
         Self::Alanine,
         Self::Arginine,
         Self::Asparagine,
@@ -76,6 +96,9 @@ impl AminoAcid {
         Self::Tryptophan,
         Self::Tyrosine,
         Self::Valine,
+        Self::Gaba,
+        Self::Pyrrolysine,
+        Self::Selenocysteine,
     ];
 
     /// The name, as shown to the players
@@ -102,6 +125,9 @@ impl AminoAcid {
             Self::Tryptophan => "Tryptophan",
             Self::Tyrosine => "Tyrosine",
             Self::Valine => "Valine",
+            Self::Gaba => "GABA",
+            Self::Pyrrolysine => "Pyrrolysine",
+            Self::Selenocysteine => "Selenocysteine",
         }
     }
 
@@ -124,15 +150,20 @@ impl AminoAcid {
             }
             Self::Serine => Some(PowerType::MixSpeeds),
             Self::AsparticAcid => Some(PowerType::Slowdown),
-            Self::Cysteine => Some(PowerType::SwitchPlayers),
+            // These have a sulphur atom in their side group
+            Self::Cysteine | Self::Methionine => Some(PowerType::SulphurSwing),
             Self::GlutamicAcid => Some(PowerType::Teleport),
             Self::Glycine => Some(PowerType::StopPlayers),
             Self::Histidine => Some(PowerType::TurboBoost),
             Self::Isoleucine => Some(PowerType::Health),
             Self::Phenylalanine | Self::Tryptophan | Self::Tyrosine => Some(PowerType::Shield),
-            Self::Leucine | Self::Methionine | Self::Proline | Self::Threonine | Self::Valine => {
-                None
-            }
+            Self::Leucine
+            | Self::Proline
+            | Self::Threonine
+            | Self::Valine
+            | Self::Gaba
+            | Self::Pyrrolysine
+            | Self::Selenocysteine => None,
         }
     }
 
@@ -159,7 +190,53 @@ impl AminoAcid {
             Self::Tryptophan => 204.23,
             Self::Tyrosine => 181.19,
             Self::Valine => 117.15,
+            Self::Gaba => 103.12,
+            Self::Pyrrolysine => 255.32,
+            Self::Selenocysteine => 168.07,
         }
+    }
+
+    /// The sulphur atom, from the center of the amino acid, when the image is upright,
+    /// in pixels. Most amino acids have none
+    #[must_use]
+    pub fn sulphur(self) -> Option<(f64, f64)> {
+        match self {
+            Self::Cysteine => Some((0.0, -25.3)),
+            Self::Methionine => Some((0.0, -38.0)),
+            _ => None,
+        }
+    }
+
+    /// The nitrogen atom of the main NH2 group, from the center of the amino acid,
+    /// when the image is upright, in pixels. This is the propulsion:
+    /// a player accelerates in the opposite direction.
+    /// In GABA, it is at the other end of the molecule, yet in the same direction
+    #[must_use]
+    pub fn propulsion_start(self) -> (f64, f64) {
+        if self == Self::Gaba {
+            (-32.7, 18.6)
+        } else {
+            (-10.9, 6.2)
+        }
+    }
+
+    /// The lasers: one at the main COOH group,
+    /// and another one at the COOH group of the side group, if there is one
+    #[must_use]
+    pub fn lasers(self) -> Vec<Laser> {
+        let mut lasers = vec![MAIN_LASER];
+        match self {
+            Self::AsparticAcid => lasers.push(Laser {
+                start: (21.5, -25.0),
+                angle: 31.5,
+            }),
+            Self::GlutamicAcid => lasers.push(Laser {
+                start: (21.5, -37.5),
+                angle: 31.5,
+            }),
+            _ => {}
+        }
+        lasers
     }
 
     /// The distance between the start of the laser and its crosshair, in pixels.
@@ -186,13 +263,13 @@ impl AminoAcid {
         if self == Self::Proline { 300 } else { 60 }
     }
 
-    /// The previous amino acid in the alphabet. The first one has none, so it stays the same
+    /// The previous amino acid in the list. The first one has none, so it stays the same
     #[must_use]
     pub fn previous(self) -> Self {
         Self::ALL[(self as usize).saturating_sub(1)]
     }
 
-    /// The next amino acid in the alphabet. The last one has none, so it stays the same
+    /// The next amino acid in the list. The last one has none, so it stays the same
     #[must_use]
     pub fn next(self) -> Self {
         Self::ALL[(self as usize + 1).min(Self::ALL.len() - 1)]
@@ -207,7 +284,10 @@ impl AminoAcid {
             Self::Arginine => (543.0, 921.0, 231.0, 730.0, 70.0, (230.0, 837.0)),
             Self::Asparagine => (675.0, 740.0, 286.0, 502.0, 88.0, (286.0, 636.0)),
             Self::AsparticAcid => (743.0, 673.0, 314.0, 411.0, 97.0, (314.0, 559.0)),
-            Self::Cysteine => (743.0, 673.0, 315.0, 412.0, 97.0, (314.0, 559.0)),
+            // Selenocysteine has a selenium instead of a sulphur atom
+            Self::Cysteine | Self::Selenocysteine => {
+                (743.0, 673.0, 315.0, 412.0, 97.0, (314.0, 559.0))
+            }
             Self::GlutamicAcid => (674.0, 741.0, 285.0, 504.0, 88.0, (285.0, 637.0)),
             Self::Glutamine => (607.0, 805.0, 249.0, 586.0, 81.0, (249.0, 709.0)),
             Self::Glycine => (792.0, 451.0, 336.0, 172.0, 103.0, (231.0, 51.0)),
@@ -223,6 +303,8 @@ impl AminoAcid {
             Self::Tryptophan => (673.0, 742.0, 377.0, 560.0, 67.0, (377.0, 662.0)),
             Self::Tyrosine => (568.0, 862.0, 235.0, 657.0, 76.0, (234.0, 772.0)),
             Self::Valine => (745.0, 670.0, 315.0, 409.0, 97.0, (314.0, 556.0)),
+            Self::Gaba => (992.0, 583.0, 559.0, 166.0, 97.0, (464.0, 53.0)),
+            Self::Pyrrolysine => (893.0, 1716.0, 460.0, 1443.0, 97.0, (460.0, 1591.0)),
         };
         ImageLayout {
             original_size: (width, height),
@@ -239,8 +321,9 @@ mod tests {
     use std::path::Path;
 
     #[test]
-    fn next_on_valine_does_nothing() {
-        assert_eq!(AminoAcid::Valine.next(), AminoAcid::Valine);
+    fn next_on_the_last_hidden_fighter_does_nothing() {
+        let last = AminoAcid::Selenocysteine;
+        assert_eq!(last.next(), last);
     }
 
     #[test]
@@ -255,8 +338,11 @@ mod tests {
 
     #[test]
     fn amino_acids_are_in_alphabetical_order_without_duplicates() {
+        let (amino_acids, hidden_fighters) = AminoAcid::ALL.split_at(20);
+        for list in [amino_acids, hidden_fighters] {
+            assert!(list.is_sorted_by(|a, b| a.name() < b.name()));
+        }
         for pair in AminoAcid::ALL.windows(2) {
-            assert!(pair[0].name() < pair[1].name());
             assert_eq!(pair[0].next(), pair[1]);
         }
     }
@@ -348,13 +434,30 @@ mod tests {
     }
 
     #[test]
+    fn only_amino_acids_with_a_sulphur_atom_can_swing() {
+        for amino_acid in AminoAcid::ALL {
+            let can_swing = amino_acid.power() == Some(PowerType::SulphurSwing);
+            assert_eq!(amino_acid.sulphur().is_some(), can_swing);
+        }
+    }
+
+    #[test]
+    fn only_amino_acids_with_a_cooh_side_group_have_two_lasers() {
+        for amino_acid in AminoAcid::ALL {
+            let has_acid_side_group = amino_acid.name().ends_with(" acid");
+            let expected = if has_acid_side_group { 2 } else { 1 };
+            assert_eq!(amino_acid.lasers().len(), expected);
+        }
+    }
+
+    #[test]
     fn each_amino_acid_has_its_power() {
         let expected_powers = [
             Some(PowerType::CeaseFire),
             Some(PowerType::MoveSideways),
             Some(PowerType::MoveSideways),
             Some(PowerType::Slowdown),
-            Some(PowerType::SwitchPlayers),
+            Some(PowerType::SulphurSwing),
             Some(PowerType::Teleport),
             Some(PowerType::MoveSideways),
             Some(PowerType::StopPlayers),
@@ -362,13 +465,16 @@ mod tests {
             Some(PowerType::Health),
             None,
             Some(PowerType::MoveSideways),
-            None,
+            Some(PowerType::SulphurSwing),
             Some(PowerType::Shield),
             None,
             Some(PowerType::MixSpeeds),
             None,
             Some(PowerType::Shield),
             Some(PowerType::Shield),
+            None,
+            None,
+            None,
             None,
         ];
         assert_eq!(AminoAcid::ALL.map(AminoAcid::power), expected_powers);

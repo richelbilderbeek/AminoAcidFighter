@@ -60,16 +60,22 @@ pub fn create_text(
     )
 }
 
-/// Create the image of an amino acid, that turns around its center
+/// Create the image of an amino acid, that turns around its center.
+/// If it is higher above its center than the maximum height, in pixels, it is made smaller
 #[must_use]
-pub fn create_amino_acid_image(amino_acid: AminoAcid, asset_server: &AssetServer) -> impl Bundle {
+pub fn create_amino_acid_image(
+    amino_acid: AminoAcid,
+    max_height: f32,
+    asset_server: &AssetServer,
+) -> impl Bundle {
     let layout = amino_acid.image_layout();
+    let scale = layout.scale.min(max_height / layout.center.1);
     let (width, height) = layout.original_size;
     let (center_x, center_y) = layout.center;
     (
         Sprite {
             image: asset_server.load(amino_acid.image_path()),
-            custom_size: Some(Vec2::new(width, height) * layout.scale),
+            custom_size: Some(Vec2::new(width, height) * scale),
             ..default()
         },
         Anchor(Vec2::new(center_x / width - 0.5, 0.5 - center_y / height)),

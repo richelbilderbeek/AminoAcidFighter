@@ -6,7 +6,7 @@ use amino_acid_fighter::app_state::{AppState, CanQuit};
 use amino_acid_fighter::battle::{Action, Battle, Outcome};
 use amino_acid_fighter::battle_screen::{
     BattleOutcome, CeaseFireText, CrosshairImage, LaserImage, PropulsionImage, ShieldImage,
-    WeakSpotImage,
+    SwingImage, WeakSpotImage,
 };
 use amino_acid_fighter::controls::{KEY_LABELS, KEYS, get_key};
 use amino_acid_fighter::dna::Nucleotide;
@@ -357,6 +357,33 @@ fn the_propulsion_is_shown_when_accelerating() {
 }
 
 #[test]
+fn a_hidden_fighter_is_chosen_by_its_dna_triplet() {
+    let mut app = create_app();
+    press(&mut app, KeyCode::Space);
+    // From GCA to TCA to TAA
+    press(&mut app, KeyCode::KeyD);
+    press(&mut app, KeyCode::KeyS);
+    press(&mut app, KeyCode::KeyD);
+    press(&mut app, KeyCode::KeyW);
+    assert_eq!(triplet(&app, 0), "TAA");
+    assert_eq!(chosen(&app)[0], AminoAcid::Gaba);
+    assert!(has_text(&mut app, "GABA"));
+}
+
+#[test]
+fn a_swing_is_shown_until_it_is_turned_off() {
+    let mut app = create_app();
+    app.world_mut().resource_mut::<ChosenAminoAcids>().0[0] = AminoAcid::Cysteine;
+    start_battle(&mut app);
+    let get_swing = |swing: &SwingImage| swing.0;
+    assert_eq!(visible(&mut app, get_swing), [0; 0]);
+    press(&mut app, KeyCode::KeyQ);
+    assert_eq!(visible(&mut app, get_swing), [0]);
+    press(&mut app, KeyCode::KeyQ);
+    assert_eq!(visible(&mut app, get_swing), [0; 0]);
+}
+
+#[test]
 fn a_shield_is_shown() {
     let mut app = create_app();
     press(&mut app, KeyCode::Space);
@@ -417,7 +444,7 @@ fn a_battle_can_be_won_and_a_new_game_started() {
     start_battle(&mut app);
     // Player 1 shoots at the weak spot of player 2, that is almost dead
     let mut players = battle(&app).players().to_vec();
-    let (crosshair_x, crosshair_y) = players[0].crosshair();
+    let (crosshair_x, crosshair_y) = players[0].lasers()[0].crosshair;
     let (weak_spot_x, weak_spot_y) = players[1].weak_spot();
     players[1].x += crosshair_x - weak_spot_x;
     players[1].y += crosshair_y - weak_spot_y;

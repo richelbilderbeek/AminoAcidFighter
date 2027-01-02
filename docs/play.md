@@ -85,7 +85,8 @@ Player 3 and 4 can also use a gamepad:
 
 When a letter of the DNA triplet is selected,
 the keys to choose an amino acid change that letter.
-[The 'Amino Acids' page](amino_acids.md) has the DNA triplets of each amino acid.
+[The 'Amino Acids' page](amino_acids.md) has the DNA triplets of each amino acid
+and of the hidden fighters. These fighters are also at the end of the list of names.
 
 ## Battle
 
@@ -103,6 +104,8 @@ A shot lasts half a second, after which the laser recharges for 1 second.
 Meanwhile, your crosshair is dark.
 Hold the key to shoot again as soon as possible.
 
+Aspartic acid and glutamic acid have two lasers, that shoot at the same time.
+
 Each amino acid has a laser of a different length and damage,
 see [the 'Amino Acids' page](amino_acids.md).
 
@@ -112,6 +115,7 @@ see [the 'Amino Acids' page](amino_acids.md).
 | ---------- | ----- |
 | Alanine | Cease fire: for 5 seconds, only you can shoot |
 | Arginine, asparagine, glutamine and lysine | Move sideways: you quickly move 60 pixels to your right |
+| Cysteine and methionine | Sulphur swing: you pivot around your sulphur atom, until you use your power again |
 | Serine | Mix speeds: the horizontal and vertical speed of each player are swapped |
 | Glycine | Stop players: all players stand still at once, including you |
 | Phenylalanine, tryptophan and tyrosine | Shield: for 5 seconds, lasers do no damage to you |
@@ -119,3 +123,7 @@ see [the 'Amino Acids' page](amino_acids.md).
 You can use a cease fire, stop players and shield again after 10 seconds,
 and move sideways again after 1 second.
 The other amino acids have no working power yet.
+
+A sulphur swing starts as fast as you move or turn.
+During the swing, you can turn and accelerate to swing faster or slower.
+When you turn it off, you fly away.

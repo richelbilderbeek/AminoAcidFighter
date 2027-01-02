@@ -50,49 +50,48 @@ impl Triplet {
     }
 
     /// The amino acid that corresponds to this triplet, in the standard genetic code.
-    /// The three stop codons have none
+    /// The three stop codons, which have none, give a hidden fighter.
+    /// In some species, TAG and TGA do code for these amino acids
     #[must_use]
-    pub fn amino_acid(self) -> Option<AminoAcid> {
+    pub fn amino_acid(self) -> AminoAcid {
         use Nucleotide::{A, C, G, T};
         match self.0 {
-            [G, C, _] => Some(AminoAcid::Alanine),
-            [C, G, _] | [A, G, A | G] => Some(AminoAcid::Arginine),
-            [A, A, C | T] => Some(AminoAcid::Asparagine),
-            [G, A, C | T] => Some(AminoAcid::AsparticAcid),
-            [T, G, C | T] => Some(AminoAcid::Cysteine),
-            [G, A, A | G] => Some(AminoAcid::GlutamicAcid),
-            [C, A, A | G] => Some(AminoAcid::Glutamine),
-            [G, G, _] => Some(AminoAcid::Glycine),
-            [C, A, C | T] => Some(AminoAcid::Histidine),
-            [A, T, A | C | T] => Some(AminoAcid::Isoleucine),
-            [C, T, _] | [T, T, A | G] => Some(AminoAcid::Leucine),
-            [A, A, A | G] => Some(AminoAcid::Lysine),
-            [A, T, G] => Some(AminoAcid::Methionine),
-            [T, T, C | T] => Some(AminoAcid::Phenylalanine),
-            [C, C, _] => Some(AminoAcid::Proline),
-            [T, C, _] | [A, G, C | T] => Some(AminoAcid::Serine),
-            [A, C, _] => Some(AminoAcid::Threonine),
-            [T, G, G] => Some(AminoAcid::Tryptophan),
-            [T, A, C | T] => Some(AminoAcid::Tyrosine),
-            [G, T, _] => Some(AminoAcid::Valine),
-            [T, A, A | G] | [T, G, A] => None,
+            [G, C, _] => AminoAcid::Alanine,
+            [C, G, _] | [A, G, A | G] => AminoAcid::Arginine,
+            [A, A, C | T] => AminoAcid::Asparagine,
+            [G, A, C | T] => AminoAcid::AsparticAcid,
+            [T, G, C | T] => AminoAcid::Cysteine,
+            [G, A, A | G] => AminoAcid::GlutamicAcid,
+            [C, A, A | G] => AminoAcid::Glutamine,
+            [G, G, _] => AminoAcid::Glycine,
+            [C, A, C | T] => AminoAcid::Histidine,
+            [A, T, A | C | T] => AminoAcid::Isoleucine,
+            [C, T, _] | [T, T, A | G] => AminoAcid::Leucine,
+            [A, A, A | G] => AminoAcid::Lysine,
+            [A, T, G] => AminoAcid::Methionine,
+            [T, T, C | T] => AminoAcid::Phenylalanine,
+            [C, C, _] => AminoAcid::Proline,
+            [T, C, _] | [A, G, C | T] => AminoAcid::Serine,
+            [A, C, _] => AminoAcid::Threonine,
+            [T, G, G] => AminoAcid::Tryptophan,
+            [T, A, C | T] => AminoAcid::Tyrosine,
+            [G, T, _] => AminoAcid::Valine,
+            [T, A, A] => AminoAcid::Gaba,
+            [T, A, G] => AminoAcid::Pyrrolysine,
+            [T, G, A] => AminoAcid::Selenocysteine,
         }
     }
 
     /// The triplets that correspond to an amino acid, in alphabetical order
     pub fn all_of(amino_acid: AminoAcid) -> impl Iterator<Item = Self> {
-        Self::all().filter(move |triplet| triplet.amino_acid() == Some(amino_acid))
+        Self::all().filter(move |triplet| triplet.amino_acid() == amino_acid)
     }
 
-    /// Change one of the three nucleotides, where stop codons are skipped
+    /// Change one of the three nucleotides
     #[must_use]
     pub fn change(mut self, position: usize, change: fn(Nucleotide) -> Nucleotide) -> Self {
-        loop {
-            self.0[position] = change(self.0[position]);
-            if self.amino_acid().is_some() {
-                return self;
-            }
-        }
+        self.0[position] = change(self.0[position]);
+        self
     }
 }
 
@@ -103,16 +102,17 @@ mod tests {
 
     #[test]
     fn the_genetic_code_is_the_standard_one() {
-        // Translation table 1 of the NCBI, in which the nucleotides have the order TCAG
-        let letters = "FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG";
+        // Translation table 1 of the NCBI, in which the nucleotides have the order TCAG.
+        // Instead of stars, the stop codons have the letters of the hidden fighters:
+        // O for pyrrolysine and U for selenocysteine, and B for GABA, which has no letter
+        let letters = "FFLLSSSSYYBOCCUWLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG";
         let order = [T, C, A, G];
         for (index, letter) in letters.chars().enumerate() {
             let triplet = Triplet([order[index / 16], order[index / 4 % 4], order[index % 4]]);
             // The letters of the amino acids, in the order of their names
-            let expected = "ARNDCEQGHILKMFPSTWYV"
-                .find(letter)
-                .map(|index| AminoAcid::ALL[index]);
-            assert_eq!(triplet.amino_acid(), expected, "{triplet:?}");
+            let expected = "ARNDCEQGHILKMFPSTWYVBOU".find(letter).unwrap();
+            let amino_acid = triplet.amino_acid();
+            assert_eq!(amino_acid, AminoAcid::ALL[expected], "{triplet:?}");
         }
     }
 
@@ -147,16 +147,11 @@ mod tests {
     }
 
     #[test]
-    fn stop_codons_are_skipped() {
-        // TGA is a stop codon
-        assert_eq!(
-            Triplet([T, G, T]).change(2, Nucleotide::next),
-            Triplet([T, G, C])
-        );
-        assert_eq!(
-            Triplet([T, G, C]).change(2, Nucleotide::previous),
-            Triplet([T, G, T])
-        );
+    fn each_stop_codon_gives_a_hidden_fighter() {
+        let get_name = |triplet: Triplet| triplet.amino_acid().name();
+        assert_eq!(get_name(Triplet([T, A, A])), "GABA");
+        assert_eq!(get_name(Triplet([T, A, G])), "Pyrrolysine");
+        assert_eq!(get_name(Triplet([T, G, A])), "Selenocysteine");
     }
 
     #[test]
@@ -172,6 +167,6 @@ mod tests {
             }
             index += 1;
         }
-        assert_eq!(reached.len(), 61);
+        assert_eq!(reached.len(), 64);
     }
 }

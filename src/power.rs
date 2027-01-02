@@ -1,7 +1,7 @@
 //! The powers of the amino acids. See the section 'Powers' of the requirements
 
 /// The powers.
-/// Only cease fire, mix speeds, move sideways, shield and stop players have an effect yet
+/// Health, slowdown, teleport and turbo boost have no effect yet
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PowerType {
     /// No one can shoot, except the player that uses it
@@ -18,8 +18,9 @@ pub enum PowerType {
     Slowdown,
     /// All players stand still at once, including the player that uses it
     StopPlayers,
-    /// All players switch places
-    SwitchPlayers,
+    /// The player pivots around its sulphur atom, until it turns this off.
+    /// This power has no duration
+    SulphurSwing,
     /// The player goes to the center of the world
     Teleport,
     /// All players go faster

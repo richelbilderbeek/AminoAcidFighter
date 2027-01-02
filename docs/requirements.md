@@ -33,12 +33,18 @@ These requirements are not enforced yet, see R1.2.
 
 | ID | Requirement | Status | Proof |
 | ---- | ------------- | -------- | ------- |
-| R3.1 | Each player is one of the 20 amino acids | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/amino_acid.cpp#L33) |
+| R3.1 | Each player is one of the 20 amino acids or one of the hidden fighters, see R3.7 | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/amino_acid.rs) |
 | R3.2 | Each amino acid has its own image, which is its structural formula | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/sprites_sfml_test.cpp#L5) |
 | R3.3 | Each amino acid has one power, see [the powers](#7-powers) | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/player.cpp#L54) |
 | R3.4 | Multiple players can be the same amino acid | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/program.cpp#L11) |
 | R3.5 | Amino acids are drawn as the 2D representation of the molecule | Done | [1](amino_acids.md), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/scripts/color_sprites.py) |
 | R3.6 | The atoms have the following colors: hydrogen is blue, oxygen is red, carbon is black, nitrogen is magenta and sulphur is yellow | Done | [1](amino_acids.md), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/scripts/color_sprites.py) |
+| R3.7 | The three DNA triplets that do not code for an amino acid give access to hidden fighters, which are also amino acids | Done | [1](amino_acids.md#hidden-fighters), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/dna.rs) |
+| R3.8 | One hidden fighter is GABA. Its DNA triplet is `TAA` | Done | [1](amino_acids.md#hidden-fighters), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/dna.rs) |
+| R3.9 | One hidden fighter is pyrrolysine. Its DNA triplet is `TAG`, which codes for it in some microbes | Done | [1](amino_acids.md#hidden-fighters), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/dna.rs) |
+| R3.10 | One hidden fighter is selenocysteine. Its DNA triplet is `TGA`, which can code for it in many species, including humans | Done | [1](amino_acids.md#hidden-fighters), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/dna.rs) |
+| R3.11 | Do show the hidden fighters for now: these are on the website and at the end of the list of names in the game | Done | [1](amino_acids.md#hidden-fighters), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/amino_acid.rs) |
+| R3.12 | Selenium atoms, which only selenocysteine has, are orange | Done | [1](amino_acids.md#hidden-fighters), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/scripts/color_sprites.py) |
 
 ## 4. World
 
@@ -61,7 +67,7 @@ These requirements are not enforced yet, see R1.2.
 | R5.7 | A player can turn left and right. This changes how fast it spins, so a player keeps spinning until it turns the other way | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/game_test.cpp#L201), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/game_test.cpp#L211) |
 | R5.8 | A player without hit points is dead: it is not shown and cannot do anything | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/player_sfml.cpp#L44), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/17) |
 | R5.9 | Each player has a weak spot, which is a circular area around the alpha-hydrogen atom. The area has a radius of 1 Ångström and is clearly indicated visually | Done | [1](screenshots/battle_1_0.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/player.rs) |
-| R5.10 | Glycine has two alpha-hydrogen atoms, of which only one is a weak spot | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/amino_acid.rs) |
+| R5.10 | Glycine and GABA have two alpha-hydrogen atoms, of which only one is a weak spot | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/amino_acid.rs) |
 | R5.11 | The weak spot has no fill; it is only an outline | Done | [1](screenshots/battle_1_0.png) |
 | R5.12 | The main NH2 group acts as the propulsion of the amino acids | Done | [1](screenshots/battle_1_0.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/player.rs) |
 | R5.13 | The propulsion is shown as an orange flame at the main NH2 group when a player accelerates | Done | [1](screenshots/battle_1_0.png) |
@@ -83,13 +89,15 @@ These requirements are not enforced yet, see R1.2.
 | R6.9 | After a shot, the laser recharges for 60 frames, which is 1 second. For proline, this is 300 frames, which is 5 seconds | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/amino_acid.rs) |
 | R6.10 | The laser and its crosshair have the color of the player. The crosshair is always shown, so that a player can aim. It is dark when the laser recharges and absent when the player cannot shoot | Done | [1](screenshots/battle_1_0.png) |
 | R6.11 | The laser hits a player only when the crosshair is in the weak spot of that player. A player cannot hit itself | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/battle.rs) |
+| R6.12 | Having a COOH side group means that, as an innate ability, such an amino acid has a laser there too. These are aspartic acid and glutamic acid | Done | [1](screenshots/swing_1_0.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/amino_acid.rs), [3](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/battle.rs) |
+| R6.13 | Both lasers shoot at the same time. Each has the length and damage of the amino acid, and its own crosshair | Done | [1](screenshots/swing_1_0.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/battle.rs) |
 
 ## 7. Powers
 
 | ID | Requirement | Status | Proof |
 | ---- | ------------- | -------- | ------- |
 | R7.1 | A player can use the power of its amino acid | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/game_test.cpp#L245) |
-| R7.2 | A power ends after a number of frames | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/game_test.cpp#L255), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/30) |
+| R7.2 | A power ends after a number of frames, except for a sulphur swing | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/battle.rs), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/30) |
 | R7.3 | Alanine has the power 'cease fire': other players cannot shoot | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/power_type_test.cpp#L5) |
 | R7.4 | A cease fire lasts 300 frames, which is 5 seconds | Done | [1](screenshots/cease_fire_1_0.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/power_type_test.cpp#L24) |
 | R7.5 | A cease fire does not apply to the player that uses it | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/issues/28) |
@@ -99,7 +107,7 @@ These requirements are not enforced yet, see R1.2.
 | R7.9 | Serine has the power 'mix speeds': the horizontal and vertical speed of each player are swapped | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/battle.rs), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/31) |
 | R7.10 | Amino acids that have an NH2 group as a side group, their special power is to move sideways. These are arginine, asparagine, glutamine and lysine | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/amino_acid.rs), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/battle.rs) |
 | R7.11 | Aspartic acid has the power 'slowdown': all players stop moving | To do | - |
-| R7.12 | Cysteine has the power 'switch players': all players switch places | To do | - |
+| R7.12 | Having a sulphur atom in the side group, give the power to do a 'sulphur swing'. These are cysteine and methionine | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/amino_acid.rs) |
 | R7.13 | Glutamic acid has the power 'teleport': the player goes to the center of the world | To do | - |
 | R7.14 | Moving sideways takes 20 frames, in which the player moves 60 pixels to the right of the direction it points to, without changing its speed. It can be used again after 60 frames, which is 1 second | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/player.rs), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/battle.rs) |
 | R7.15 | Histidine has the power 'turbo boost': all players go faster | To do | - |
@@ -107,7 +115,11 @@ These requirements are not enforced yet, see R1.2.
 | R7.17 | Amino acids with a benzene ring in their side groups, have a shield effect. These are phenylalanine, tryptophan and tyrosine | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/amino_acid.rs), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/battle.rs) |
 | R7.18 | The shield is the power of these amino acids: for 300 frames, which is 5 seconds, lasers do no damage to the player. It can be used again after 600 frames, which is 10 seconds | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/battle.rs) |
 | R7.19 | A shield is shown as a hexagon around the player, like a benzene ring | Done | [1](screenshots/battle_1_0.png) |
-| R7.20 | Leucine, methionine, proline, threonine and valine have a power. It is not chosen yet which | To do | - |
+| R7.20 | Leucine, proline, threonine, valine and the three hidden fighters have a power. It is not chosen yet which | To do | - |
+| R7.21 | A sulphur swing is a special power that allows an amino acid to use its sulphur atom as a rotation point, hence being able to pivot around. The powers are to turn it on (and hence, start the swing) and turn it off (ending the swing) | Done | [1](screenshots/swing_1_0.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/player.rs), [3](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/battle.rs) |
+| R7.22 | A swing starts as fast as the player moves or turns, whichever is faster, and with at least 3 degrees per frame. Turning and accelerating change how fast it swings | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/player.rs) |
+| R7.23 | When a swing is turned off, the player flies away with the speed it had in the swing, with a maximum of 6 pixels per frame. The swing can be turned on again at once | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/player.rs), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/battle.rs) |
+| R7.24 | During a swing, there is a white ring around the sulphur atom | Done | [1](screenshots/swing_1_0.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/tests/play_the_game.rs) |
 
 ## 8. Choose the number of players screen
 
@@ -130,13 +142,13 @@ These requirements are not enforced yet, see R1.2.
 | ---- | ------------- | -------- | ------- |
 | R9.1 | It shows the text 'Choose Your Amino Acid' and, for each player, its number, amino acid, the name of that amino acid, a DNA triplet of that amino acid and its keys | Done | [1](screenshots/choose_amino_acids_1_0.png) |
 | R9.2 | Each player has its own text color: magenta, yellow, green and red for player 1, 2, 3 and 4 | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/menu_sfml.cpp#L148) |
-| R9.3 | Each player can go to the previous and next amino acid, in alphabetical order. The first and last do not wrap around | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/menu_test.cpp#L18), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/menu_test.cpp#L32), [3](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/amino_acid_test.cpp#L9) |
+| R9.3 | Each player can go to the previous and next amino acid, in alphabetical order, followed by the hidden fighters. The first and last do not wrap around | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/amino_acid.rs) |
 | R9.4 | Each player does so with its up and down keys, see [the controls](#16-controls) | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/menus.rs) |
 | R9.5 | The space bar goes to [the battle screen](#10-battle-screen), `Escape` quits | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/choose_amino_acids_menu_sfml.cpp#L125) |
 | R9.6 | The 'Choose your player' screen has a black background | Done | [1](screenshots/choose_amino_acids_1_0.png) |
 | R9.7 | The 'Choose your player' screen allows a player to select an amino acid by the DNA triplet that corresponds to the amino acid | Done | [1](screenshots/choose_amino_acids_1_0.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/dna.rs) |
 | R9.8 | Each player can select the name or one of the three letters of the DNA triplet, after which it can be changed. Each player does so with its left and right keys, see [the controls](#16-controls) | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/menus.rs) |
-| R9.9 | The three stop codons, `TAA`, `TAG` and `TGA`, are skipped, as these have no amino acid | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/dna.rs) |
+| R9.9 | The three stop codons, `TAA`, `TAG` and `TGA`, can be selected too: these give the hidden fighters, see R3.7 | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/dna.rs), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/tests/play_the_game.rs) |
 | R9.10 | The controls of the players are shown using symbols/icons of the keys | Done | [1](screenshots/choose_amino_acids_1_0.png) |
 
 ## 10. Battle screen

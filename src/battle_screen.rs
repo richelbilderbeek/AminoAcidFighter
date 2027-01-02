@@ -1,11 +1,12 @@
 //! The screen that shows the battle, and the one that shows the winner
 
+use crate::amino_acid::AminoAcid;
 use crate::app_state::AppState;
 use crate::battle::{Battle, FRAMES_PER_SECOND, Outcome, WORLD_SIZE};
 use crate::drawing::{
     GameFont, create_amino_acid_image, create_text, player_color, to_image_rotation, to_translation,
 };
-use crate::player::{LASER_ANGLE, LASER_START, PROPULSION_START, WEAK_SPOT_RADIUS};
+use crate::player::WEAK_SPOT_RADIUS;
 use bevy::prelude::*;
 
 /// The width and height of a crosshair, in pixels
@@ -14,14 +15,17 @@ const CROSSHAIR_SIZE: f32 = 22.0;
 /// How visible the crosshair is when the laser recharges, from 0 (not) to 1 (fully)
 const RECHARGING_ALPHA: f32 = 0.35;
 
-/// The distance between the center of a player and its flame, in pixels
-const FLAME_START: f32 = 16.0;
+/// The distance between the nitrogen atom of the main NH2 group and its flame, in pixels
+const FLAME_START: f32 = 3.5;
 
 /// The length of a flame, in pixels
 const FLAME_LENGTH: f32 = 26.0;
 
 /// The width of a flame, in pixels
 const FLAME_WIDTH: f32 = 12.0;
+
+/// The radius of the ring around the sulphur atom during a swing, in pixels
+const SWING_RADIUS: f32 = 7.0;
 
 /// The radius of a shield, in pixels
 const SHIELD_RADIUS: f32 = 52.0;
@@ -77,6 +81,10 @@ pub struct PropulsionImage(pub usize);
 #[derive(Component)]
 pub struct ShieldImage(pub usize);
 
+/// The white ring around the sulphur atom of a player, that is visible when it swings
+#[derive(Component)]
+pub struct SwingImage(pub usize);
+
 /// The text shown during a cease fire
 #[derive(Component)]
 pub struct CeaseFireText;
@@ -92,6 +100,13 @@ struct Shapes {
     shield_material: Handle<ColorMaterial>,
     flame: Handle<Mesh>,
     flame_material: Handle<ColorMaterial>,
+    swing: Handle<Mesh>,
+    swing_material: Handle<ColorMaterial>,
+}
+
+/// Convert a place from the center of an upright amino acid to a place for Bevy
+fn to_vec2((x, y): (f64, f64)) -> Vec2 {
+    Vec2::new(x as f32, -y as f32)
 }
 
 fn create_shapes(meshes: &mut Assets<Mesh>, materials: &mut Assets<ColorMaterial>) -> Shapes {
@@ -104,9 +119,8 @@ fn create_shapes(meshes: &mut Assets<Mesh>, materials: &mut Assets<ColorMaterial
             .mesh()
             .resolution(6),
     );
-    // From the center of the amino acid, the flame points away behind the NH2 group
-    let flame_direction =
-        Vec2::new(PROPULSION_START.0 as f32, -PROPULSION_START.1 as f32).normalize();
+    // From the NH2 group, the flame points away from the center of the amino acid
+    let flame_direction = to_vec2(AminoAcid::Alanine.propulsion_start()).normalize();
     let flame_side = flame_direction.perp();
     let flame = meshes.add(Triangle2d::new(
         flame_direction * FLAME_START + flame_side * FLAME_WIDTH / 2.0,
@@ -121,6 +135,43 @@ fn create_shapes(meshes: &mut Assets<Mesh>, materials: &mut Assets<ColorMaterial
         shield_material,
         flame,
         flame_material,
+        swing: meshes.add(Annulus::new(SWING_RADIUS, SWING_RADIUS + CIRCLE_THICKNESS)),
+        swing_material: materials.add(Color::WHITE),
+    }
+}
+
+/// Add the lasers and their crosshairs to a player, so that these turn with it
+fn spawn_lasers(
+    image: &mut EntityCommands,
+    player_index: usize,
+    amino_acid: AminoAcid,
+    asset_server: &AssetServer,
+) {
+    let length = amino_acid.laser_length() as f32;
+    for laser in amino_acid.lasers() {
+        let rotation = Quat::from_rotation_z(-laser.angle.to_radians() as f32);
+        let to_laser = |distance: f32, z: f32| {
+            let start = to_vec2(laser.start).extend(z);
+            Transform::from_translation(start + rotation * (Vec3::X * distance))
+                .with_rotation(rotation)
+        };
+        image
+            .with_child((
+                LaserImage(player_index),
+                Sprite::from_color(player_color(player_index), Vec2::new(length, LASER_WIDTH)),
+                to_laser(length / 2.0, 10.0),
+                Visibility::Hidden,
+            ))
+            .with_child((
+                CrosshairImage(player_index),
+                Sprite {
+                    image: asset_server.load("crosshair.png"),
+                    color: player_color(player_index),
+                    custom_size: Some(Vec2::splat(CROSSHAIR_SIZE)),
+                    ..default()
+                },
+                to_laser(length, 11.0),
+            ));
     }
 }
 
@@ -140,26 +191,17 @@ fn spawn_battle_screen(
             .amino_acid
             .image_layout()
             .alpha_hydrogen_from_center();
-        let laser_rotation = Quat::from_rotation_z(-LASER_ANGLE.to_radians() as f32);
-        let laser_length = player.amino_acid.laser_length() as f32;
-        let laser_start = Vec3::new(LASER_START.0 as f32, -LASER_START.1 as f32, 0.0);
-        let to_laser = |distance: f32, z: f32| {
-            Transform::from_translation(
-                laser_start + laser_rotation * (Vec3::X * distance) + Vec3::Z * z,
-            )
-            .with_rotation(laser_rotation)
-        };
         for (world_x, world_y) in (-1..=1).flat_map(|x| (-1..=1).map(move |y| (x, y))) {
-            commands
-                .spawn((
-                    on_exit.clone(),
-                    PlayerImage {
-                        player_index,
-                        world_x,
-                        world_y,
-                    },
-                    create_amino_acid_image(player.amino_acid, &asset_server),
-                ))
+            let mut image = commands.spawn((
+                on_exit.clone(),
+                PlayerImage {
+                    player_index,
+                    world_x,
+                    world_y,
+                },
+                create_amino_acid_image(player.amino_acid, f32::MAX, &asset_server),
+            ));
+            image
                 // The weak spot is drawn on top of the player, and turns with it
                 .with_child((
                     WeakSpotImage(player_index),
@@ -171,7 +213,9 @@ fn spawn_battle_screen(
                     PropulsionImage(player_index),
                     Mesh2d(shapes.flame.clone()),
                     MeshMaterial2d(shapes.flame_material.clone()),
-                    Transform::from_xyz(0.0, 0.0, -0.5),
+                    Transform::from_translation(
+                        to_vec2(player.amino_acid.propulsion_start()).extend(-0.5),
+                    ),
                     Visibility::Hidden,
                 ))
                 .with_child((
@@ -181,26 +225,16 @@ fn spawn_battle_screen(
                     Transform::from_xyz(0.0, 0.0, 0.5),
                     Visibility::Hidden,
                 ))
-                // The laser and its crosshair turn with the player too
                 .with_child((
-                    LaserImage(player_index),
-                    Sprite::from_color(
-                        player_color(player_index),
-                        Vec2::new(laser_length, LASER_WIDTH),
+                    SwingImage(player_index),
+                    Mesh2d(shapes.swing.clone()),
+                    MeshMaterial2d(shapes.swing_material.clone()),
+                    Transform::from_translation(
+                        to_vec2(player.amino_acid.sulphur().unwrap_or_default()).extend(0.5),
                     ),
-                    to_laser(laser_length / 2.0, 10.0),
                     Visibility::Hidden,
-                ))
-                .with_child((
-                    CrosshairImage(player_index),
-                    Sprite {
-                        image: asset_server.load("crosshair.png"),
-                        color: player_color(player_index),
-                        custom_size: Some(Vec2::splat(CROSSHAIR_SIZE)),
-                        ..default()
-                    },
-                    to_laser(laser_length, 11.0),
                 ));
+            spawn_lasers(&mut image, player_index, player.amino_acid, &asset_server);
         }
         let (x, y) = LIFE_BAR_POSITIONS[player_index];
         commands.spawn((
@@ -299,6 +333,13 @@ fn draw_shields(battle: Res<Battle>, mut shields: Query<(&ShieldImage, &mut Visi
     }
 }
 
+fn draw_swings(battle: Res<Battle>, mut swings: Query<(&SwingImage, &mut Visibility)>) {
+    for (swing, mut visibility) in &mut swings {
+        let is_swinging = battle.players()[swing.0].swing_pivot.is_some();
+        visibility.set_if_neq(to_visibility(is_swinging));
+    }
+}
+
 /// Show the cease fire text, in the color of the player that uses it
 fn draw_cease_fire(
     battle: Res<Battle>,
@@ -364,6 +405,7 @@ impl Plugin for BattleScreenPlugin {
                         draw_lasers,
                         draw_propulsions,
                         draw_shields,
+                        draw_swings,
                         draw_cease_fire,
                     )
                         .run_if(in_state(AppState::Battle)),

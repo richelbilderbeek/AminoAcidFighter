@@ -135,6 +135,11 @@ impl Battle {
         else {
             return;
         };
+        if power_type == PowerType::SulphurSwing {
+            // This lasts until the player turns it off
+            player.toggle_swing();
+            return;
+        }
         player.frames_until_power = power_type.duration() + power_type.recharge_duration();
         self.active_powers.push(ActivePower {
             player_index,
@@ -178,12 +183,19 @@ impl Battle {
     /// Let the lasers do damage to the other players.
     /// All lasers do so at the same time, so that two players can kill each other
     fn do_damage(&mut self) {
-        let shooters: Vec<_> = self
+        let lasers: Vec<_> = self
             .players
             .iter()
             .copied()
             .enumerate()
             .filter(|(_, shooter)| shooter.is_shooting())
+            .flat_map(|(index, shooter)| {
+                let damage = shooter.amino_acid.laser_damage() / f64::from(SHOT_DURATION);
+                shooter
+                    .lasers()
+                    .into_iter()
+                    .map(move |laser| (index, laser.crosshair, damage))
+            })
             .collect();
         let is_shielded: Vec<_> = (0..self.players.len())
             .map(|player_index| self.is_shielded(player_index))
@@ -192,12 +204,9 @@ impl Battle {
             if is_shielded[player_index] {
                 continue;
             }
-            for (shooter_index, shooter) in &shooters {
-                if *shooter_index != player_index
-                    && player.is_hit_by(shooter.crosshair(), WORLD_SIZE)
-                {
-                    player.hit_points -=
-                        shooter.amino_acid.laser_damage() / f64::from(SHOT_DURATION);
+            for &(shooter_index, crosshair, damage) in &lasers {
+                if shooter_index != player_index && player.is_hit_by(crosshair, WORLD_SIZE) {
+                    player.hit_points -= damage;
                 }
             }
         }
@@ -235,6 +244,7 @@ pub fn create_players(amino_acids: &[AminoAcid]) -> Vec<Player> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::player::LaserLine;
 
     /// Player 1 has cease fire, player 2 has stop players, player 3 has mix speeds
     fn create_test_battle() -> Battle {
@@ -279,7 +289,7 @@ mod tests {
 
     /// Put a player such that the crosshair of another player is in its weak spot
     fn put_in_crosshair(battle: &mut Battle, player_index: usize, shooter_index: usize) {
-        let crosshair = battle.players[shooter_index].crosshair();
+        let crosshair = battle.players[shooter_index].lasers()[0].crosshair;
         let weak_spot = battle.players[player_index].weak_spot();
         let player = &mut battle.players[player_index];
         player.x = (player.x + crosshair.0 - weak_spot.0).rem_euclid(WORLD_SIZE);
@@ -338,13 +348,10 @@ mod tests {
         let mut battle = create_test_battle();
         put_in_crosshair(&mut battle, 1, 0);
         // Player 3 is halfway the laser
-        let (start, end) = (
-            battle.players[0].laser_start(),
-            battle.players[0].crosshair(),
-        );
+        let LaserLine { start, crosshair } = battle.players[0].lasers()[0];
         let weak_spot = battle.players[2].weak_spot();
-        battle.players[2].x += f64::midpoint(start.0, end.0) - weak_spot.0;
-        battle.players[2].y += f64::midpoint(start.1, end.1) - weak_spot.1;
+        battle.players[2].x += f64::midpoint(start.0, crosshair.0) - weak_spot.0;
+        battle.players[2].y += f64::midpoint(start.1, crosshair.1) - weak_spot.1;
         battle.do_action(0, Action::Shoot);
         battle.step();
         let expected_damage = 0.1 * 89.09 / 30.0;
@@ -473,6 +480,36 @@ mod tests {
         assert!((after.x - before.x).abs() < 1e-9);
         assert!((after.y - before.y - 60.0).abs() < 1e-9);
         assert_eq!((after.speed_x, after.speed_y), (0.0, 0.0));
+    }
+
+    #[test]
+    fn a_laser_at_a_side_group_does_damage_too() {
+        for amino_acid in [AminoAcid::AsparticAcid, AminoAcid::GlutamicAcid] {
+            let mut battle = Battle::new(&[amino_acid, AminoAcid::Alanine]);
+            put_in_crosshair(&mut battle, 1, 0);
+            // From the crosshair of the main laser to that of the side group
+            let lasers = battle.players[0].lasers();
+            battle.players[1].x += lasers[1].crosshair.0 - lasers[0].crosshair.0;
+            battle.players[1].y += lasers[1].crosshair.1 - lasers[0].crosshair.1;
+            battle.do_action(0, Action::Shoot);
+            step(&mut battle, SHOT_DURATION);
+            let damage = 100.0 - battle.players()[1].hit_points;
+            assert!((damage - amino_acid.laser_damage()).abs() < 1e-9);
+        }
+    }
+
+    #[test]
+    fn a_sulphur_swing_lasts_until_it_is_turned_off() {
+        let mut battle = Battle::new(&[AminoAcid::Methionine; 2]);
+        battle.do_action(0, Action::UsePower);
+        step(&mut battle, 1000);
+        assert!(battle.players()[0].swing_pivot.is_some());
+        assert!(battle.players()[1].swing_pivot.is_none());
+        battle.do_action(0, Action::UsePower);
+        assert!(battle.players()[0].swing_pivot.is_none());
+        // It can be used again at once
+        battle.do_action(0, Action::UsePower);
+        assert!(battle.players()[0].swing_pivot.is_some());
     }
 
     #[test]

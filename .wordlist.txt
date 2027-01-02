@@ -54,3 +54,11 @@ crosshair
 glutamine
 glycine
 mol
+GABA
+Pyrrolysine
+Selenocysteine
+aspartic
+cysteine
+glutamic
+pyrrolysine
+selenocysteine
