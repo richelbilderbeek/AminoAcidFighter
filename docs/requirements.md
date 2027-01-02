@@ -65,6 +65,8 @@ These requirements are not enforced yet, see R1.2.
 | R5.11 | The weak spot has no fill; it is only an outline | Done | [1](screenshots/battle_1_0.png) |
 | R5.12 | The main NH2 group acts as the propulsion of the amino acids | Done | [1](screenshots/battle_1_0.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/player.rs) |
 | R5.13 | The propulsion is shown as an orange flame at the main NH2 group when a player accelerates | Done | [1](screenshots/battle_1_0.png) |
+| R5.14 | Each player has its own color | Done | [1](screenshots/battle_1_0.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/tests/play_the_game.rs) |
+| R5.15 | This color is seen as the color of its weak spot, the color of its crosshair and the color of its laser | Done | [1](screenshots/battle_1_0.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/tests/play_the_game.rs) |
 
 ## 6. Laser
 
@@ -92,7 +94,7 @@ These requirements are not enforced yet, see R1.2.
 | R7.4 | A cease fire lasts 300 frames, which is 5 seconds | Done | [1](screenshots/cease_fire_1_0.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/9cfa9920b6934541f095b96333e21a7bc2c30810/power_type_test.cpp#L24) |
 | R7.5 | A cease fire does not apply to the player that uses it | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/issues/28) |
 | R7.6 | After a cease fire has ended, the player can use it again after 600 frames, which is 10 seconds. A player can use the other powers again when these have ended | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/pull/32) |
-| R7.7 | A cease fire can be seen on the screen: it shows the text 'Cease fire!', in the color of the player that uses it, and the players that cannot shoot have a red circle around their weak spot instead of a yellow one | Done | [1](screenshots/cease_fire_1_0.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/28) |
+| R7.7 | A cease fire can be seen on the screen: it shows the text 'Cease fire!', in the color of the player that uses it, and the players that cannot shoot have no crosshair | Done | [1](screenshots/cease_fire_1_0.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/28) |
 | R7.8 | Glycine has the power 'stop players': all players stand still at once, including glycine. It can be used again after 10 seconds | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/battle.rs) |
 | R7.9 | Serine has the power 'mix speeds': the horizontal and vertical speed of each player are swapped | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/battle.rs), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/31) |
 | R7.10 | Amino acids that have an NH2 group as a side group, their special power is to move sideways. These are arginine, asparagine, glutamine and lysine | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/amino_acid.rs), [2](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/battle.rs) |
@@ -145,7 +147,7 @@ These requirements are not enforced yet, see R1.2.
 | ---- | ------------- | -------- | ------- |
 | R10.1 | It shows the players and their lasers | Done | [1](screenshots/cease_fire_1_0.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/20) |
 | R10.2 | Each player has a red life bar in its corner, of which the length shows its hit points | Done | [1](screenshots/cease_fire_1_0.png), [2](https://github.com/richelbilderbeek/AminoAcidFighter/issues/4) |
-| R10.3 | The weak spot of each player that is alive is shown as a yellow circle | Done | [1](screenshots/cease_fire_1_0.png) |
+| R10.3 | The weak spot of each player that is alive is shown as a circle in the color of that player | Done | [1](screenshots/cease_fire_1_0.png) |
 | R10.4 | Each player can accelerate, decelerate, turn left and turn right with its directional keys, see [the controls](#16-controls) | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/controls.rs) |
 | R10.5 | Each player can shoot with its key to shoot and use its power with its first action key, see [the controls](#16-controls) | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/controls.rs) |
 | R10.6 | Player 3 and 4 can also use a gamepad: `Y` to accelerate, `A` to decelerate, `X` to turn left, `B` to turn right, the left shoulder button to shoot and the right shoulder button to use their power | Done | [1](https://github.com/richelbilderbeek/AminoAcidFighter/blob/main/src/controls.rs) |

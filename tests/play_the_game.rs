@@ -6,6 +6,7 @@ use amino_acid_fighter::app_state::{AppState, CanQuit};
 use amino_acid_fighter::battle::{Action, Battle, Outcome};
 use amino_acid_fighter::battle_screen::{
     BattleOutcome, CeaseFireText, CrosshairImage, LaserImage, PropulsionImage, ShieldImage,
+    WeakSpotImage,
 };
 use amino_acid_fighter::controls::{KEY_LABELS, KEYS, get_key};
 use amino_acid_fighter::dna::Nucleotide;
@@ -297,6 +298,32 @@ fn visible<T: Component>(app: &mut App, get_index: fn(&T) -> usize) -> Vec<usize
     indices.sort_unstable();
     indices.dedup();
     indices
+}
+
+#[test]
+fn each_player_has_its_own_color() {
+    let mut app = create_app();
+    press(&mut app, KeyCode::ArrowUp);
+    press(&mut app, KeyCode::ArrowUp);
+    start_battle(&mut app);
+    let world = app.world_mut();
+    let mut weak_spots = world.query::<(&WeakSpotImage, &MeshMaterial2d<ColorMaterial>)>();
+    let mut crosshairs = world.query::<(&CrosshairImage, &Sprite)>();
+    let mut lasers = world.query::<(&LaserImage, &Sprite)>();
+    let materials = world.resource::<Assets<ColorMaterial>>();
+    for (weak_spot, material) in weak_spots.iter(world) {
+        let color = materials.get(&material.0).unwrap().color;
+        assert_eq!(color, player_color(weak_spot.0));
+    }
+    for (crosshair, sprite) in crosshairs.iter(world) {
+        assert_eq!(sprite.color, player_color(crosshair.0));
+    }
+    for (laser, sprite) in lasers.iter(world) {
+        assert_eq!(sprite.color, player_color(laser.0));
+    }
+    for index in 1..4 {
+        assert!((0..index).all(|other| player_color(other) != player_color(index)));
+    }
 }
 
 #[test]

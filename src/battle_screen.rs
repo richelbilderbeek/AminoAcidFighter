@@ -55,7 +55,7 @@ pub struct PlayerImage {
 
 /// The circle that shows the weak spot of a player
 #[derive(Component)]
-struct WeakSpotImage(usize);
+pub struct WeakSpotImage(pub usize);
 
 #[derive(Component)]
 struct LifeBar(usize);
@@ -80,13 +80,6 @@ pub struct ShieldImage(pub usize);
 /// The text shown during a cease fire
 #[derive(Component)]
 pub struct CeaseFireText;
-
-/// The colors of the weak spots
-#[derive(Resource)]
-struct WeakSpotMaterials {
-    can_shoot: Handle<ColorMaterial>,
-    cannot_shoot: Handle<ColorMaterial>,
-}
 
 /// How the battle has ended, for the winner screen
 #[derive(Resource)]
@@ -141,11 +134,8 @@ fn spawn_battle_screen(
 ) {
     let on_exit = DespawnOnExit(AppState::Battle);
     let shapes = create_shapes(&mut meshes, &mut materials);
-    let weak_spot_materials = WeakSpotMaterials {
-        can_shoot: materials.add(Color::srgb(1.0, 1.0, 0.0)),
-        cannot_shoot: materials.add(Color::srgb(1.0, 0.0, 0.0)),
-    };
     for (player_index, player) in battle.players().iter().enumerate() {
+        let player_material = materials.add(player_color(player_index));
         let (x, y) = player
             .amino_acid
             .image_layout()
@@ -174,7 +164,7 @@ fn spawn_battle_screen(
                 .with_child((
                     WeakSpotImage(player_index),
                     Mesh2d(shapes.weak_spot.clone()),
-                    MeshMaterial2d(weak_spot_materials.can_shoot.clone()),
+                    MeshMaterial2d(player_material.clone()),
                     Transform::from_xyz(x, -y, 0.5),
                 ))
                 .with_child((
@@ -221,7 +211,6 @@ fn spawn_battle_screen(
             Transform::from_translation(to_translation(x, y, 1.0)),
         ));
     }
-    commands.insert_resource(weak_spot_materials);
     commands.spawn((
         on_exit,
         CeaseFireText,
@@ -256,23 +245,6 @@ fn draw_players(
         transform.translation = to_translation(x, y, 5.0 + image.player_index as f32);
         transform.rotation = to_image_rotation(player.rotation);
         visibility.set_if_neq(to_visibility(player.is_alive()));
-    }
-}
-
-fn draw_weak_spots(
-    battle: Res<Battle>,
-    materials: Res<WeakSpotMaterials>,
-    mut weak_spots: Query<(&WeakSpotImage, &mut MeshMaterial2d<ColorMaterial>)>,
-) {
-    for (weak_spot, mut material) in &mut weak_spots {
-        let new_material = if battle.can_shoot(weak_spot.0) {
-            &materials.can_shoot
-        } else {
-            &materials.cannot_shoot
-        };
-        if material.0 != *new_material {
-            material.0 = new_material.clone();
-        }
     }
 }
 
@@ -388,7 +360,6 @@ impl Plugin for BattleScreenPlugin {
                 (
                     (
                         draw_players,
-                        draw_weak_spots,
                         draw_life_bars,
                         draw_lasers,
                         draw_propulsions,

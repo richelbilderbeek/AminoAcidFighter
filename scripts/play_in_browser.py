@@ -32,8 +32,8 @@ EXPECTED_COLORS = {
     "2_amino_acids": {BLACK: 250_000, MAGENTA: 500, YELLOW: 500},
     # A black background, two life bars of 100 x 10 pixels and two crosshairs
     "3_battle": {BLACK: 300_000, RED: 1900, MAGENTA: 50, YELLOW: 50},
-    # The text 'Cease fire!' in magenta and a red circle around player 2
-    "4_cease_fire": {BLACK: 300_000, RED: 2050, MAGENTA: 200},
+    # Two life bars and the text 'Cease fire!' in magenta
+    "4_cease_fire": {BLACK: 300_000, RED: 1900, MAGENTA: 200},
     "5_first_screen_again": {BLACK: 300_000, MAGENTA: 1000},
 }
 

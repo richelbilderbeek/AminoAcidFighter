@@ -14,7 +14,7 @@ const TEXT_DETAIL: f32 = 2.0;
 #[derive(Resource)]
 pub struct GameFont(pub Handle<Font>);
 
-/// The color of a player its text
+/// The color of a player: of its text, weak spot, crosshair and laser
 #[must_use]
 pub fn player_color(player_index: usize) -> Color {
     [

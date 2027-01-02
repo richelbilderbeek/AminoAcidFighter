@@ -96,7 +96,8 @@ Your main NH2 group is your propulsion: you accelerate away from it.
 You damage the other players with your laser.
 It only does damage in the crosshair at its end,
 and only in the weak spot of a player:
-the yellow circle around one of its atoms, the alpha-hydrogen.
+the circle around one of its atoms, the alpha-hydrogen.
+Your weak spot, crosshair and laser have your own color.
 
 A shot lasts half a second, after which the laser recharges for 1 second.
 Meanwhile, your crosshair is dark.
